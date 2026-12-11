@@ -71,31 +71,31 @@
   ];
 
   const PDF_EDITIONS = {
-    tldr: {
-      key: 'tldr',
-      label: 'DepthCore 质检科普速览版（TL;DR）',
+    summary: {
+      key: 'summary',
+      label: '第一视角手部标注连续性核验报告（速览版）',
       pages: 2,
-      dir: './media/tldr_pages',
-      pdfHref: './assets/DepthCore_EgoHand_Continuity_TLDR.pdf',
-      pdfDownload: 'DepthCore_EgoHand_Continuity_TLDR.pdf',
-      downloadLabel: '下载科普版 PDF',
-      switchLabel: '切换专业版 (10 页)',
-      switchTarget: 'pro',
+      dir: './media/summary_pages',
+      pdfHref: './assets/DepthCore_EgoHand_Continuity_Summary.pdf',
+      pdfDownload: 'DepthCore_EgoHand_Continuity_Summary.pdf',
+      downloadLabel: '下载速览版 PDF',
+      switchLabel: '切换完整版 (10 页)',
+      switchTarget: 'full',
       titles: [
-        'P1 为什么 25 px 会判错 · 铁证 1 与 2',
-        'P2 排序倒挂铁证 3 · 正确质检与工具'
+        'P1 核心结论与 25 px 误检机理实景核验',
+        'P2 优劣排序倒挂对比与物理验收框架'
       ]
     },
-    pro: {
-      key: 'pro',
-      label: 'DepthCore 完整专业版技术报告（DC-QA-STD-2026）',
+    full: {
+      key: 'full',
+      label: '第一视角手部标注连续性质检标准报告（完整版）',
       pages: 10,
       dir: './media/handbook_pages',
       pdfHref: './assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf',
       pdfDownload: 'DepthCore_EgoHand_Continuity_QA_Handbook.pdf',
-      downloadLabel: '下载专业版 PDF',
-      switchLabel: '切换科普版 (2 页)',
-      switchTarget: 'tldr',
+      downloadLabel: '下载完整版 PDF',
+      switchLabel: '切换速览版 (2 页)',
+      switchTarget: 'summary',
       titles: [
         'P1 封面与核心结论',
         'P2 物理失真机理',
@@ -560,12 +560,12 @@
   const pdfModeToggle = document.getElementById('pdfModeToggle');
   const pdfModalDownload = document.getElementById('pdfModalDownload');
   const pdfClose = document.getElementById('pdfClose');
-  let pdfEditionKey = 'tldr';
+  let pdfEditionKey = 'summary';
   let pdfPage = 1;
   let pdfScrollAll = false;
 
   function activeEdition() {
-    return PDF_EDITIONS[pdfEditionKey] || PDF_EDITIONS.pro;
+    return PDF_EDITIONS[pdfEditionKey] || PDF_EDITIONS.full;
   }
 
   function pageUrl(ed, p) {
@@ -637,8 +637,8 @@
     }
   }
 
-  function openPdfModal(editionKey = 'tldr', startPage = 1) {
-    pdfEditionKey = PDF_EDITIONS[editionKey] ? editionKey : 'pro';
+  function openPdfModal(editionKey = 'summary', startPage = 1) {
+    pdfEditionKey = PDF_EDITIONS[editionKey] ? editionKey : 'full';
     pdfPage = startPage;
     pdfScrollAll = false;
     rebuildPageStrip(activeEdition());
@@ -652,33 +652,20 @@
     document.body.style.overflow = '';
   }
 
-  const btnOpenTldr = document.getElementById('btnOpenTldrReader');
-  const tldrCoverCard = document.getElementById('tldrCoverCard');
-  if (btnOpenTldr) btnOpenTldr.addEventListener('click', () => openPdfModal('tldr', 1));
-  if (tldrCoverCard) tldrCoverCard.addEventListener('click', () => openPdfModal('tldr', 1));
-  document.getElementById('btnOpenPdfReader').addEventListener('click', () => openPdfModal('pro', 1));
-  document.getElementById('pdfCoverCard').addEventListener('click', () => openPdfModal('pro', 1));
+  const btnOpenSummary = document.getElementById('btnOpenSummaryReader');
+  const summaryCoverCard = document.getElementById('summaryCoverCard');
+  if (btnOpenSummary) btnOpenSummary.addEventListener('click', () => openPdfModal('summary', 1));
+  if (summaryCoverCard) summaryCoverCard.addEventListener('click', () => openPdfModal('summary', 1));
+  document.getElementById('btnOpenPdfReader').addEventListener('click', () => openPdfModal('full', 1));
+  document.getElementById('pdfCoverCard').addEventListener('click', () => openPdfModal('full', 1));
   if (pdfSwitchEdition) {
-    pdfSwitchEdition.addEventListener('click', () => {
-      openPdfModal(activeEdition().switchTarget, 1);
-    });
+    pdfSwitchEdition.addEventListener('click', () => openPdfModal(activeEdition().switchTarget, 1));
   }
   pdfClose.addEventListener('click', closePdfModal);
   pdfPrev.addEventListener('click', () => { if (pdfPage > 1) { pdfPage--; renderPdfModal(); } });
   pdfNext.addEventListener('click', () => { if (pdfPage < activeEdition().pages) { pdfPage++; renderPdfModal(); } });
   pdfModeToggle.addEventListener('click', () => { pdfScrollAll = !pdfScrollAll; renderPdfModal(); });
   pdfReaderStage.addEventListener('click', (e) => { if (e.target === pdfReaderStage) closePdfModal(); });
-
-  // Above-the-fold TL;DR proof jump links -> scroll to theater and select case
-  document.querySelectorAll('[data-jump-case]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.jumpCase);
-      loadTelemetryOnce();
-      selectCase(idx);
-      const theater = document.getElementById('theater');
-      if (theater) theater.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
 
   // Python Source Viewer Modal (Lazy-fetched on open!)
   const codeModal = document.getElementById('codeModal');
