@@ -33,7 +33,7 @@
         <div class="hero-copy">
           <h1 class="hero-title">第一视角手部标注连续性 · 物理分析与质检标准</h1>
           <p class="hero-summary">
-            基于 214.10 小时交付数据（880 条完整视频、4,426 万有效手帧对）全量物理审计：固定 25 px 二维帧差规则受近距透视放大、头部转向耦合与 15 fps 采样间隔影响存在系统性误检（宠物场景 97.96% 告警属真实运动），全量 2D/3D 重投影零偏差，真实遮挡异常仅 0.063%。
+            基于 214.10 小时交付数据（880 条完整视频、4,426 万有效手帧对）全量物理审计：固定 25 px 二维帧差规则受近距透视放大、头部转向耦合与 15 fps 采样间隔影响存在系统性误检（宠物场景 97.96% 告警均为真实手部运动，并非标注错误、属于规则误检），全量 2D/3D 重投影零偏差，真实遮挡异常仅 0.063%。
           </p>
 
           <div class="stat-hairline" role="list" aria-label="核心审计指标">
@@ -43,7 +43,7 @@
             </div>
             <div class="stat-item" role="listitem">
               <strong>97.96%</strong>
-              <span>宠物告警属真实运动</span>
+              <span>宠物告警非错误、属误检</span>
             </div>
             <div class="stat-item" role="listitem">
               <strong>0.063%</strong>
