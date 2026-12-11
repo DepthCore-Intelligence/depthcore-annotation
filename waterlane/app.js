@@ -69,8 +69,10 @@
   let currentFrame = 0;
   let playbackRate = 0.5;
   let rafId = null;
+  let loadToken = 0;
 
   const video = document.getElementById('stageVideo');
+  const stagePoster = document.getElementById('stagePoster');
   const scrubber = document.getElementById('stageScrubber');
   const scrubberHighlight = document.getElementById('scrubberHighlight');
   const timeReadout = document.getElementById('timeReadout');
@@ -371,8 +373,16 @@
 
   function loadCase(idx, autoPlay = false) {
     currentIdx = idx;
+    const myToken = ++loadToken;
     const c = cases[idx];
     caseTabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
+
+    // Immediately cover viewport with crisp 1920x1200 poster to eliminate any stale-frame flash
+    if (stagePoster) {
+      stagePoster.src = c.poster;
+      stagePoster.alt = c.title;
+      stagePoster.hidden = false;
+    }
 
     video.pause();
     setPlayUI(false);
@@ -380,6 +390,13 @@
     video.src = c.video;
     video.playbackRate = playbackRate;
     video.load();
+
+    const revealVideo = () => {
+      if (myToken !== loadToken) return;
+      if (stagePoster) stagePoster.hidden = true;
+    };
+    video.addEventListener('loadeddata', revealVideo, { once: true });
+    video.addEventListener('canplay', revealVideo, { once: true });
 
     scrubber.min = '0';
     scrubber.max = String(Math.max(0, c.num_frames - 1));
@@ -406,7 +423,7 @@
 
     updateFrameUI(0);
     if (autoPlay) {
-      video.play().then(() => setPlayUI(true)).catch(() => {});
+      video.play().then(() => { setPlayUI(true); revealVideo(); }).catch(() => {});
     }
   }
 
@@ -628,31 +645,24 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); seekToFrame(currentFrame + 1); }
   });
 
-  // Inline PDF Reader Drawer
-  const btnTogglePdf = document.getElementById('btnTogglePdf');
-  const lblTogglePdf = document.getElementById('lblTogglePdf');
-  const pdfCoverTrigger = document.getElementById('pdfCoverTrigger');
-  const pdfDrawer = document.getElementById('pdfDrawer');
-  const pdfIframe = document.getElementById('pdfIframe');
-  const btnClosePdf = document.getElementById('btnClosePdf');
-  let pdfLoaded = false;
+  // Collapsible 10-Page PDF Chapter TOC Drawer (zero iframe compositing glitch)
+  const btnToggleToc = document.getElementById('btnToggleToc');
+  const lblToggleToc = document.getElementById('lblToggleToc');
+  const pdfTocDrawer = document.getElementById('pdfTocDrawer');
+  const btnCloseToc = document.getElementById('btnCloseToc');
 
-  function setPdfOpen(open) {
-    pdfDrawer.hidden = !open;
-    btnTogglePdf.setAttribute('aria-expanded', String(open));
-    lblTogglePdf.textContent = open ? '收起在线 PDF 阅览器' : '页内展开在线阅读 PDF';
-    if (open && !pdfLoaded) {
-      pdfIframe.src = './assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf#view=FitH';
-      pdfLoaded = true;
-    }
+  function setTocOpen(open) {
+    if (!pdfTocDrawer || !btnToggleToc) return;
+    pdfTocDrawer.hidden = !open;
+    btnToggleToc.setAttribute('aria-expanded', String(open));
+    if (lblToggleToc) lblToggleToc.textContent = open ? '收起 10 页章节目录' : '10 页章节目录速览';
     if (open) {
-      pdfDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      pdfTocDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
-  btnTogglePdf.addEventListener('click', () => setPdfOpen(pdfDrawer.hidden));
-  pdfCoverTrigger.addEventListener('click', () => setPdfOpen(pdfDrawer.hidden));
-  btnClosePdf.addEventListener('click', () => setPdfOpen(false));
+  if (btnToggleToc) btnToggleToc.addEventListener('click', () => setTocOpen(pdfTocDrawer.hidden));
+  if (btnCloseToc) btnCloseToc.addEventListener('click', () => setTocOpen(false));
 
   // Python Tool Source Preview & Lightweight Syntax Highlighter
   const codeViewer = document.getElementById('codeViewer');
