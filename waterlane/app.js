@@ -54,7 +54,7 @@
     },
     {
       id: 'case4_pet_rare_occlusion_spike',
-      shortLabel: 'Case 4 · 偶发重遮挡脉冲',
+      shortLabel: 'Case 4 · 偶发重遮挡',
       title: '案例 4：强遮挡偶发 1–3 帧真实物理跳变对照',
       subtitle: '重遮挡诱发 3 帧 57.3 cm / 659 px 跨屏突跳与回弹，世界系与脉冲检测 100% 精准拦截。',
       video: './media/videos/case4_pet_rare_occlusion_spike.mp4',
@@ -66,7 +66,7 @@
       video_height: 1080,
       num_frames: 180,
       duration_s: 6.0,
-      verdictLabel: '精准拦截'
+      verdictLabel: '拦截'
     }
   ];
 
@@ -130,6 +130,11 @@
   function fmtMiB(bytes) {
     if (!bytes || !Number.isFinite(bytes)) return '';
     return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
+  }
+
+  function fmtShortM(bytes) {
+    if (!bytes || !Number.isFinite(bytes)) return '';
+    return (bytes / (1024 * 1024)).toFixed(1) + 'M';
   }
 
   function normalizeTelemetry(raw) {
@@ -503,7 +508,16 @@
     btn.addEventListener('click', () => {
       const f = btn.dataset.filter;
       filterTabs.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-      galleryCards.forEach((card) => { card.hidden = card.dataset.kind !== f; });
+      galleryCards.forEach((card) => {
+        const show = card.dataset.kind === f;
+        card.hidden = !show;
+        if (show) {
+          card.querySelectorAll('img').forEach((img) => {
+            img.loading = 'eager';
+            img.setAttribute('loading', 'eager');
+          });
+        }
+      });
     });
   });
 
@@ -758,8 +772,8 @@
         cases.forEach((c, i) => {
           const metaEl = document.querySelector(`[data-case-meta="${i}"]`);
           if (metaEl) {
-            const sz = c.file_bytes ? ` · ${fmtMiB(c.file_bytes)}` : '';
-            metaEl.textContent = `${c.fps} fps · ${c.verdictLabel}${sz}`;
+            const sz = c.file_bytes ? ` · ${fmtShortM(c.file_bytes)}` : '';
+            metaEl.textContent = `${c.fps}fps · ${c.verdictLabel}${sz}`;
           }
         });
         const c = cases[currentIdx];
