@@ -70,18 +70,46 @@
     }
   ];
 
-  const PDF_PAGE_TITLES = [
-    'P1 封面与核心结论',
-    'P2 物理失真机理',
-    'P3 全量定量审计',
-    'P4 场景分布核验',
-    'P5 同步时序对照',
-    'P6 案例表与 Case 1',
-    'P7 Case 2 与 Case 3',
-    'P8 Case 4 与标准',
-    'P9 五层质检规范',
-    'P10 附录 A 源码'
-  ];
+  const PDF_EDITIONS = {
+    tldr: {
+      key: 'tldr',
+      label: 'DepthCore 质检科普速览版（TL;DR）',
+      pages: 2,
+      dir: './media/tldr_pages',
+      pdfHref: './assets/DepthCore_EgoHand_Continuity_TLDR.pdf',
+      pdfDownload: 'DepthCore_EgoHand_Continuity_TLDR.pdf',
+      downloadLabel: '下载科普版 PDF',
+      switchLabel: '切换专业版 (10 页)',
+      switchTarget: 'pro',
+      titles: [
+        'P1 为什么 25 px 会判错 · 铁证 1 与 2',
+        'P2 排序倒挂铁证 3 · 正确质检与工具'
+      ]
+    },
+    pro: {
+      key: 'pro',
+      label: 'DepthCore 完整专业版技术报告（DC-QA-STD-2026）',
+      pages: 10,
+      dir: './media/handbook_pages',
+      pdfHref: './assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf',
+      pdfDownload: 'DepthCore_EgoHand_Continuity_QA_Handbook.pdf',
+      downloadLabel: '下载专业版 PDF',
+      switchLabel: '切换科普版 (2 页)',
+      switchTarget: 'tldr',
+      titles: [
+        'P1 封面与核心结论',
+        'P2 物理失真机理',
+        'P3 全量定量审计',
+        'P4 场景分布核验',
+        'P5 同步时序对照',
+        'P6 案例表与 Case 1',
+        'P7 Case 2 与 Case 3',
+        'P8 Case 4 与标准',
+        'P9 五层质检规范',
+        'P10 附录 A 源码'
+      ]
+    }
+  };
 
   let cases = DEFAULT_CASES.map((c) => ({ ...c }));
   let currentIdx = 0;
@@ -521,64 +549,38 @@
     });
   });
 
-  // Instant 10-Page WebP PDF Reader Modal (Lazy-loaded on open!)
+  // Instant Dual-Edition WebP PDF Reader Modal (Lazy-loaded on open!)
   const pdfModal = document.getElementById('pdfModal');
   const pdfModalTitle = document.getElementById('pdfModalTitle');
   const pdfPageStrip = document.getElementById('pdfPageStrip');
   const pdfReaderStage = document.getElementById('pdfReaderStage');
+  const pdfSwitchEdition = document.getElementById('pdfSwitchEdition');
   const pdfPrev = document.getElementById('pdfPrev');
   const pdfNext = document.getElementById('pdfNext');
   const pdfModeToggle = document.getElementById('pdfModeToggle');
+  const pdfModalDownload = document.getElementById('pdfModalDownload');
   const pdfClose = document.getElementById('pdfClose');
+  let pdfEditionKey = 'tldr';
   let pdfPage = 1;
   let pdfScrollAll = false;
 
-  function pageUrl(p) {
-    return `./media/handbook_pages/page-${String(p).padStart(2, '0')}.webp`;
+  function activeEdition() {
+    return PDF_EDITIONS[pdfEditionKey] || PDF_EDITIONS.pro;
   }
 
-  function renderPdfModal() {
-    pdfModalTitle.textContent = pdfScrollAll
-      ? 'DepthCore 第一视角手部标注连续性质检标准报告 · 全部 10 页连续阅读'
-      : `DepthCore 第一视角手部标注连续性质检标准报告 · 第 ${pdfPage} / 10 页`;
-    pdfPrev.hidden = pdfScrollAll;
-    pdfNext.hidden = pdfScrollAll;
-    pdfModeToggle.textContent = pdfScrollAll ? '切换单页翻阅' : '全部 10 页连续滚动';
-
-    pdfPageStrip.querySelectorAll('.pg-pill').forEach((pill, i) => {
-      pill.setAttribute('aria-current', !pdfScrollAll && i + 1 === pdfPage ? 'page' : 'false');
-    });
-
-    pdfReaderStage.innerHTML = '';
-    if (pdfScrollAll) {
-      for (let p = 1; p <= 10; p++) {
-        const sheet = document.createElement('div');
-        sheet.className = 'pdf-page-sheet';
-        sheet.id = `pdf-sheet-${p}`;
-        sheet.innerHTML = `<img src="${pageUrl(p)}" alt="技术报告第 ${p} 页" loading="${p <= 2 ? 'eager' : 'lazy'}" decoding="async">`;
-        pdfReaderStage.appendChild(sheet);
-      }
-    } else {
-      const sheet = document.createElement('div');
-      sheet.className = 'pdf-page-sheet';
-      sheet.innerHTML = `<img src="${pageUrl(pdfPage)}" alt="技术报告第 ${pdfPage} 页" loading="eager" decoding="async">`;
-      pdfReaderStage.appendChild(sheet);
-      // Warm-prefetch next page quietly for instant flip
-      if (pdfPage < 10) {
-        const preload = new Image();
-        preload.src = pageUrl(pdfPage + 1);
-      }
-      pdfReaderStage.scrollTop = 0;
-    }
+  function pageUrl(ed, p) {
+    return `${ed.dir}/page-${String(p).padStart(2, '0')}.webp`;
   }
 
-  if (pdfPageStrip) {
-    PDF_PAGE_TITLES.forEach((label, i) => {
+  function rebuildPageStrip(ed) {
+    if (!pdfPageStrip) return;
+    pdfPageStrip.innerHTML = '';
+    ed.titles.forEach((label, i) => {
       const p = i + 1;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pg-pill';
-      btn.textContent = `P${p}`;
+      btn.textContent = ed.pages <= 2 ? label : `P${p}`;
       btn.title = label;
       btn.addEventListener('click', () => {
         pdfPage = p;
@@ -593,8 +595,53 @@
     });
   }
 
-  function openPdfModal(startPage = 1) {
+  function renderPdfModal() {
+    const ed = activeEdition();
+    pdfPage = Math.max(1, Math.min(ed.pages, pdfPage));
+    pdfModalTitle.textContent = pdfScrollAll
+      ? `${ed.label} · 全部 ${ed.pages} 页连续阅读`
+      : `${ed.label} · 第 ${pdfPage} / ${ed.pages} 页`;
+    if (pdfSwitchEdition) pdfSwitchEdition.textContent = ed.switchLabel;
+    if (pdfModalDownload) {
+      pdfModalDownload.href = ed.pdfHref;
+      pdfModalDownload.setAttribute('download', ed.pdfDownload);
+      pdfModalDownload.textContent = ed.downloadLabel;
+    }
+    pdfPrev.hidden = pdfScrollAll;
+    pdfNext.hidden = pdfScrollAll;
+    pdfModeToggle.textContent = pdfScrollAll ? '切换单页翻阅' : `全部 ${ed.pages} 页连续滚动`;
+
+    pdfPageStrip.querySelectorAll('.pg-pill').forEach((pill, i) => {
+      pill.setAttribute('aria-current', !pdfScrollAll && i + 1 === pdfPage ? 'page' : 'false');
+    });
+
+    pdfReaderStage.innerHTML = '';
+    if (pdfScrollAll) {
+      for (let p = 1; p <= ed.pages; p++) {
+        const sheet = document.createElement('div');
+        sheet.className = 'pdf-page-sheet';
+        sheet.id = `pdf-sheet-${p}`;
+        sheet.innerHTML = `<img src="${pageUrl(ed, p)}" alt="${ed.label} 第 ${p} 页" loading="${p <= 2 ? 'eager' : 'lazy'}" decoding="async">`;
+        pdfReaderStage.appendChild(sheet);
+      }
+    } else {
+      const sheet = document.createElement('div');
+      sheet.className = 'pdf-page-sheet';
+      sheet.innerHTML = `<img src="${pageUrl(ed, pdfPage)}" alt="${ed.label} 第 ${pdfPage} 页" loading="eager" decoding="async">`;
+      pdfReaderStage.appendChild(sheet);
+      if (pdfPage < ed.pages) {
+        const preload = new Image();
+        preload.src = pageUrl(ed, pdfPage + 1);
+      }
+      pdfReaderStage.scrollTop = 0;
+    }
+  }
+
+  function openPdfModal(editionKey = 'tldr', startPage = 1) {
+    pdfEditionKey = PDF_EDITIONS[editionKey] ? editionKey : 'pro';
     pdfPage = startPage;
+    pdfScrollAll = false;
+    rebuildPageStrip(activeEdition());
     pdfModal.hidden = false;
     document.body.style.overflow = 'hidden';
     renderPdfModal();
@@ -605,13 +652,33 @@
     document.body.style.overflow = '';
   }
 
-  document.getElementById('btnOpenPdfReader').addEventListener('click', () => openPdfModal(1));
-  document.getElementById('pdfCoverCard').addEventListener('click', () => openPdfModal(1));
+  const btnOpenTldr = document.getElementById('btnOpenTldrReader');
+  const tldrCoverCard = document.getElementById('tldrCoverCard');
+  if (btnOpenTldr) btnOpenTldr.addEventListener('click', () => openPdfModal('tldr', 1));
+  if (tldrCoverCard) tldrCoverCard.addEventListener('click', () => openPdfModal('tldr', 1));
+  document.getElementById('btnOpenPdfReader').addEventListener('click', () => openPdfModal('pro', 1));
+  document.getElementById('pdfCoverCard').addEventListener('click', () => openPdfModal('pro', 1));
+  if (pdfSwitchEdition) {
+    pdfSwitchEdition.addEventListener('click', () => {
+      openPdfModal(activeEdition().switchTarget, 1);
+    });
+  }
   pdfClose.addEventListener('click', closePdfModal);
   pdfPrev.addEventListener('click', () => { if (pdfPage > 1) { pdfPage--; renderPdfModal(); } });
-  pdfNext.addEventListener('click', () => { if (pdfPage < 10) { pdfPage++; renderPdfModal(); } });
+  pdfNext.addEventListener('click', () => { if (pdfPage < activeEdition().pages) { pdfPage++; renderPdfModal(); } });
   pdfModeToggle.addEventListener('click', () => { pdfScrollAll = !pdfScrollAll; renderPdfModal(); });
   pdfReaderStage.addEventListener('click', (e) => { if (e.target === pdfReaderStage) closePdfModal(); });
+
+  // Above-the-fold TL;DR proof jump links -> scroll to theater and select case
+  document.querySelectorAll('[data-jump-case]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.jumpCase);
+      loadTelemetryOnce();
+      selectCase(idx);
+      const theater = document.getElementById('theater');
+      if (theater) theater.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   // Python Source Viewer Modal (Lazy-fetched on open!)
   const codeModal = document.getElementById('codeModal');
@@ -743,7 +810,7 @@
     if (!pdfModal.hidden) {
       if (e.key === 'Escape') closePdfModal();
       else if (!pdfScrollAll && e.key === 'ArrowLeft' && pdfPage > 1) { pdfPage--; renderPdfModal(); }
-      else if (!pdfScrollAll && e.key === 'ArrowRight' && pdfPage < 10) { pdfPage++; renderPdfModal(); }
+      else if (!pdfScrollAll && e.key === 'ArrowRight' && pdfPage < activeEdition().pages) { pdfPage++; renderPdfModal(); }
       return;
     }
     if (!codeModal.hidden) {

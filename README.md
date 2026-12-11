@@ -16,16 +16,19 @@ depthcore-annotation/
 │   ├── brand/depthcore-logo.svg         # Official DepthCore vector brand mark
 │   └── styles/base.css                  # Shared DepthCore editorial design system (zero external font blocking)
 └── waterlane/
-    ├── index.html                       # PDF-first showcase, 1080p MANO video theater & full-res diagnostics
+    ├── index.html                       # TL;DR refutation-first dual-edition showcase, 1080p MANO theater & full-res diagnostics
     ├── style.css
     ├── app.js
     ├── data/telemetry.json              # Per-frame synchronized 2D/3D/head-rotation telemetry
     ├── media/
-    │   ├── handbook_pages/              # Instant-flip 10-page WebP deck of the official PDF report
+    │   ├── tldr_pages/                  # Instant-flip 2-page WebP deck of the plain-language TL;DR PDF
+    │   ├── handbook_pages/              # Instant-flip 10-page WebP deck of the full technical handbook PDF
     │   ├── videos/                      # Native 1920x1200 (1080p + 120px HUD) H.264 MP4s & WebP posters
     │   ├── visuals/                     # Full original-res 2436x952 annotated 778-vertex MANO WebP strips
     │   └── figures/                     # Full original-res 3150px 300-DPI physics & corpus WebP charts
     └── assets/
+        ├── DepthCore_EgoHand_Continuity_TLDR.pdf
+        ├── tldr-cover-preview.webp
         ├── DepthCore_EgoHand_Continuity_QA_Handbook.pdf
         ├── handbook-cover-preview.webp
         └── depthcore_hand_continuity_qa.py

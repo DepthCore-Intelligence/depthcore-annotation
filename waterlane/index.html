@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第一视角手部标注连续性 · 物理分析与质检标准 · DepthCore</title>
-  <meta name="description" content="DepthCore 214.10 小时第一视角手部标注全量审计、10 页官方技术报告 PDF 秒开翻阅、独立 Python 质检脚本与原分辨率 1920×1200 MANO 网格实景视频剧场。">
+  <title>为什么「25 px 连续性校验」会把好数据判错？ · DepthCore 水巷手部连续性核验</title>
+  <meta name="description" content="水巷 214.10 小时第一视角手部标注实拍核验：3 条实拍反证直指 25 px 校验误检与排序倒挂，提供 2 页科普速览版（TL;DR）与 10 页完整专业技术报告 PDF、独立 Python 质检脚本与原分辨率 1920×1200 MANO 实景视频。">
   <link rel="stylesheet" href="../shared/styles/base.css">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -17,75 +17,130 @@
         <span class="brand-sub">水巷科技 · 手部连续性核验</span>
       </a>
       <nav class="site-nav" aria-label="页内导航">
-        <a href="#report">技术报告 PDF</a>
+        <a href="#report">25 px 误检实证</a>
+        <a href="#editions">科普版 / 专业版</a>
         <a href="#theater">1080p 实景视频</a>
         <a href="#diagnostics">标注图与统计</a>
-        <a href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" class="nav-cta" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">下载 PDF</a>
+        <a href="./assets/DepthCore_EgoHand_Continuity_TLDR.pdf" class="nav-cta" download="DepthCore_EgoHand_Continuity_TLDR.pdf">下载科普版 PDF</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Section 1: PDF-First Above-the-Fold Hero Split -->
-    <section class="hero-pdf" id="report">
-      <div class="hero-split">
-        <div class="hero-copy">
-          <h1 class="hero-title">第一视角手部标注连续性 · 物理分析与质检标准</h1>
-          <p class="hero-summary">
-            基于 214.10 小时交付数据（880 条完整视频、4,426 万有效手帧对）全量物理审计：2D 图像域 25 px 告警主要由近距透视放大、头部转动与 15 fps 步长引起，世界系三维运动学与 1–5 帧脉冲检测可精准分离极偶发遮挡跳变。
+    <!-- Section 1: TL;DR Misdetection-Refutation Hero + Dual-Edition Showcase -->
+    <section class="hero-refute" id="report">
+      <div class="hero-header">
+        <h1 class="hero-title">为什么「25 px 连续性校验」会把好数据判错？</h1>
+        <p class="hero-subtitle">
+          水巷 214.10 小时第一视角手部标注实拍核验 · 科普速览（TL;DR）与完整专业技术报告
+        </p>
+      </div>
+
+      <!-- 3-Column TL;DR Proof Row Right Above the Fold -->
+      <div class="proof-grid" aria-label="25 px 校验误检三大实拍铁证">
+        <article class="proof-card accent-clay">
+          <div class="proof-kicker">误检 1 · 近距透视放大</div>
+          <h2>真手自己就动了 56 px</h2>
+          <p>
+            宠物梳毛手距镜头仅 24 cm，正常动作两帧即移 34–56 px；蓝/橙 MANO 网格紧贴五指，<strong>旧规则把标得最准的快动作误判为失败</strong>。
           </p>
+          <div class="proof-foot">
+            <button class="proof-jump" type="button" data-jump-case="0">跳转 Case 1 实拍 &rarr;</button>
+          </div>
+        </article>
 
-          <div class="stat-hairline" role="list" aria-label="核心审计指标">
-            <div class="stat-item" role="listitem">
-              <strong class="clay">0 / 4,426万</strong>
-              <span>2D/3D 重投影偏差</span>
-            </div>
-            <div class="stat-item" role="listitem">
-              <strong>97.96%</strong>
-              <span>宠物告警属真实运动</span>
-            </div>
-            <div class="stat-item" role="listitem">
-              <strong>0.063%</strong>
-              <span>偶发遮挡物理跳变</span>
+        <article class="proof-card accent-ochre">
+          <div class="proof-kicker">误检 2 · 转头耦合与帧率</div>
+          <h2>转头连静止瓶子都移 50 px</h2>
+          <p>
+            头戴相机温和转头 5.7–7.7&deg;/帧 会令墙上静止黄瓶与手部同步横移；<strong>25 px 规则把「人转头」和「15 fps 间隔翻倍」全算成手标错</strong>。
+          </p>
+          <div class="proof-foot">
+            <button class="proof-jump" type="button" data-jump-case="1">跳转 Case 2 转头 &rarr;</button>
+            <button class="proof-jump subtle" type="button" data-jump-case="2">Case 3 (15 fps) &rarr;</button>
+          </div>
+        </article>
+
+        <article class="proof-card accent-brick">
+          <div class="proof-kicker">最致命 · 优劣排序倒挂</div>
+          <h2>把好坏完全判反了</h2>
+          <p>
+            100% 干净片被旧规则标成 <strong>19.89%（最差）</strong>，真有重遮挡跳变的片反只标 <strong>9.53%</strong>；<strong>97.96% 宠物告警都是误检，真异常仅 0.063%</strong>。
+          </p>
+          <div class="proof-foot">
+            <button class="proof-jump" type="button" data-jump-case="3">跳转 Case 4 对照 &rarr;</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Dual-Edition Report Showcase (2-Page TL;DR + 10-Page Professional) -->
+      <div class="editions-grid" id="editions" aria-label="双版本官方技术报告">
+        <article class="edition-card is-tldr">
+          <button class="edition-cover" id="tldrCoverCard" type="button" aria-label="点击在线秒看 2 页科普速览版 PDF">
+            <img src="./assets/tldr-cover-preview.webp" alt="DepthCore 第一视角手部标注连续性质检科普速览版第 1 页封面" loading="eager" decoding="async">
+            <span class="cover-pill">2 页秒看</span>
+          </button>
+          <div class="edition-body">
+            <div class="edition-tag is-clay">推荐先看 · 零公式实例版</div>
+            <h3>科普速览版（TL;DR · 2 页 · 1 分钟看懂）</h3>
+            <p>
+              用 3 条实拍反证与对比表直指 25 px 规则为何大面积误杀干净数据，0 数学公式，适合管理层与各方快速对齐共识。
+            </p>
+            <div class="edition-actions">
+              <button class="btn btn-primary btn-compact" id="btnOpenTldrReader" type="button">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3h4.5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5H2.5V3zM13.5 3H9a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5V3z"/></svg>
+                在线秒看（2 页）
+              </button>
+              <a class="btn btn-ink btn-compact" id="btnDownloadTldr" href="./assets/DepthCore_EgoHand_Continuity_TLDR.pdf" download="DepthCore_EgoHand_Continuity_TLDR.pdf">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
+                下载科普版 PDF (6.3 MiB)
+              </a>
+              <a class="btn btn-subtle btn-compact" href="./assets/DepthCore_EgoHand_Continuity_TLDR.pdf" target="_blank" rel="noopener">
+                新标签打开
+              </a>
             </div>
           </div>
+        </article>
 
-          <div class="hero-actions">
-            <button class="btn btn-primary" id="btnOpenPdfReader" type="button">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3h4.5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5H2.5V3zM13.5 3H9a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5V3z"/></svg>
-              在线翻阅全部 10 页
-            </button>
-            <a class="btn btn-ink" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-              下载原版 PDF (10.8 MiB)
-            </a>
-            <a class="btn btn-subtle" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
-              新标签打开 PDF
-            </a>
+        <article class="edition-card">
+          <button class="edition-cover" id="pdfCoverCard" type="button" aria-label="点击在线秒看 10 页完整专业版 PDF">
+            <img src="./assets/handbook-cover-preview.webp" alt="DepthCore 第一视角手部标注连续性质检完整专业版技术报告第 1 页封面" loading="eager" decoding="async">
+            <span class="cover-pill">10 页秒看</span>
+          </button>
+          <div class="edition-body">
+            <div class="edition-tag">算法与验收标准 · DC-QA-STD-2026</div>
+            <h3>完整专业版（技术报告与标准 · 10 页）</h3>
+            <p>
+              完整第一性原理推导、214.10 h / 4,426 万帧对九大场景全量审计、五层验收标准与附录 A 独立核验脚本规范。
+            </p>
+            <div class="edition-actions">
+              <button class="btn btn-primary btn-compact" id="btnOpenPdfReader" type="button">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3h4.5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5H2.5V3zM13.5 3H9a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5V3z"/></svg>
+                在线秒看（10 页）
+              </button>
+              <a class="btn btn-ink btn-compact" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
+                下载专业版 PDF (10.8 MiB)
+              </a>
+              <a class="btn btn-subtle btn-compact" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
+                新标签打开
+              </a>
+            </div>
           </div>
+        </article>
+      </div>
 
-          <div class="tool-strip" aria-label="独立 Python 质检脚本">
-            <div class="tool-strip-info">
-              <code>depthcore_hand_continuity_qa.py</code>
-              <span>纯 NumPy 零依赖 · 直接读取交付 NPZ</span>
-            </div>
-            <div class="tool-strip-actions">
-              <button class="btn btn-sm" id="btnOpenCodeModal" type="button">查看源码</button>
-              <button class="btn btn-sm" id="btnCopyCli" type="button">复制命令</button>
-              <a class="btn btn-sm btn-ink" href="./assets/depthcore_hand_continuity_qa.py" download="depthcore_hand_continuity_qa.py">下载 .py</a>
-            </div>
-          </div>
+      <!-- Compact Inline Python QA Tool Bar -->
+      <div class="tool-strip" aria-label="独立 Python 质检脚本">
+        <div class="tool-strip-info">
+          <code>depthcore_hand_continuity_qa.py</code>
+          <span>一键替换 25 px 脚本的现成物理质检工具 · 纯 NumPy 零依赖 · 单块 &lt; 80 ms</span>
         </div>
-
-        <button class="pdf-paper-card" id="pdfCoverCard" type="button" aria-label="点击在线秒开翻阅 10 页技术报告">
-          <div class="pdf-paper-frame">
-            <img src="./assets/handbook-cover-preview.webp" alt="DepthCore 第一视角手部标注连续性质检标准报告第 1 页封面" loading="eager" decoding="async">
-          </div>
-          <div class="pdf-paper-foot">
-            <span>10 页 A4 · DC-QA-STD-2026</span>
-            <span class="open-hint">点击秒开翻阅 &rarr;</span>
-          </div>
-        </button>
+        <div class="tool-strip-actions">
+          <button class="btn btn-sm" id="btnOpenCodeModal" type="button">查看源码</button>
+          <button class="btn btn-sm" id="btnCopyCli" type="button">复制命令</button>
+          <a class="btn btn-sm btn-ink" href="./assets/depthcore_hand_continuity_qa.py" download="depthcore_hand_continuity_qa.py">下载 .py</a>
+        </div>
       </div>
     </section>
 
@@ -417,15 +472,16 @@
     </div>
   </footer>
 
-  <!-- Instant 10-Page WebP PDF Reader Modal (Lazy-loaded ONLY when opened!) -->
-  <div class="modal-overlay" id="pdfModal" role="dialog" aria-modal="true" aria-label="10 页技术报告秒开阅览器" hidden>
+  <!-- Instant Dual-Edition WebP PDF Reader Modal (Lazy-loaded ONLY when opened!) -->
+  <div class="modal-overlay" id="pdfModal" role="dialog" aria-modal="true" aria-label="双版本技术报告秒开阅览器" hidden>
     <div class="modal-bar">
-      <div class="modal-title" id="pdfModalTitle">DepthCore 第一视角手部标注连续性质检标准报告 · 第 1 / 10 页</div>
+      <div class="modal-title" id="pdfModalTitle">DepthCore 质检科普速览版（TL;DR） · 第 1 / 2 页</div>
       <div class="modal-actions">
+        <button class="ctrl-btn" id="pdfSwitchEdition" type="button">切换专业版 (10 页)</button>
         <button class="ctrl-btn" id="pdfPrev" type="button">&larr; 上一页</button>
         <button class="ctrl-btn" id="pdfNext" type="button">下一页 &rarr;</button>
-        <button class="ctrl-btn" id="pdfModeToggle" type="button">全部 10 页连续滚动</button>
-        <a class="ctrl-btn primary" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">下载原版 PDF</a>
+        <button class="ctrl-btn" id="pdfModeToggle" type="button">全部连续滚动</button>
+        <a class="ctrl-btn primary" id="pdfModalDownload" href="./assets/DepthCore_EgoHand_Continuity_TLDR.pdf" download="DepthCore_EgoHand_Continuity_TLDR.pdf">下载 PDF</a>
         <button class="ctrl-btn" id="pdfClose" type="button">关闭 (Esc)</button>
       </div>
     </div>
