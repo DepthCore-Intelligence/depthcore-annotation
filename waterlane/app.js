@@ -1,67 +1,86 @@
 (() => {
   'use strict';
 
+  const CLI_CMD = 'python depthcore_hand_continuity_qa.py --hand hand_camera.npz --pose camera_pose.npz --profile high_motion_closeup';
+
   const DEFAULT_CASES = [
     {
       id: 'case1_pet_closeup_rapid_motion',
       shortLabel: 'Case 1 · 近距高频梳毛',
-      title: 'Case 1 · 宠物洗护近距高频梳毛（Z ≈ 0.24 m）',
-      subtitle: '近距透视放大触发 34–56 px/帧 2D 步长，世界系真实移动仅 1.9–2.6 cm/帧，778 顶点 MANO 网格全程紧贴。',
+      title: '案例 1：宠物洗护近距快速操作（透视放大效应）',
+      subtitle: '手距仅 Z ≈ 0.24 m 时，正常梳毛产生 34–56 px/帧 2D 位移，世界系 3D 位移仅 1.8–2.6 cm/帧。',
       video: './media/videos/case1_pet_closeup_rapid_motion.mp4',
-      poster: './media/videos/case1_pet_closeup_rapid_motion.jpg',
+      poster: './media/videos/case1_pet_closeup_rapid_motion.webp',
       fps: 30,
       width: 1920,
       height: 1200,
+      video_width: 1920,
+      video_height: 1080,
       num_frames: 180,
       duration_s: 6.0,
-      verdictKind: 'pass',
-      verdictBadge: 'PASS · 真实运动'
+      verdictLabel: 'PASS'
     },
     {
       id: 'case2_pet_head_rotation_coupling',
       shortLabel: 'Case 2 · 第一视角转头',
-      title: 'Case 2 · 第一视角快速转头光流耦合（Δθ = 5.7°–7.7°/帧）',
-      subtitle: '头部快速摆动带动画面整体平移 34–52 px/帧，世界系位姿补偿后手部轨迹平滑连续（≤ 4.2 cm/帧）。',
+      title: '案例 2：第一视角头部转向光流耦合',
+      subtitle: '快速转头（Δθ = 5.7°–7.7°/帧）带动手部横扫 34–52 px/帧，世界系补偿后位移 ≤ 4.2 cm/帧。',
       video: './media/videos/case2_pet_head_rotation_coupling.mp4',
-      poster: './media/videos/case2_pet_head_rotation_coupling.jpg',
+      poster: './media/videos/case2_pet_head_rotation_coupling.webp',
       fps: 30,
       width: 1920,
       height: 1200,
+      video_width: 1920,
+      video_height: 1080,
       num_frames: 180,
       duration_s: 6.0,
-      verdictKind: 'pass',
-      verdictBadge: 'PASS · 头转耦合'
+      verdictLabel: 'PASS'
     },
     {
       id: 'case3_15fps_cadence_artifact',
       shortLabel: 'Case 3 · 原生 15 fps',
-      title: 'Case 3 · 原生 15 fps 采样间隔效应（Δt = 66.7 ms）',
-      subtitle: '2× 帧间隔使 2D 单步增至 45–68 px/帧，帧率归一化后的世界系速度与三维位移完全处于正常物理区间。',
+      title: '案例 3：原生 15 fps 采样间隔双倍步长效应',
+      subtitle: '2× 时间间隔（66.7 ms）自然放大 2D 位移至 45–68 px/帧，世界系 3D 位移仅 1.0–2.0 cm/帧。',
       video: './media/videos/case3_15fps_cadence_artifact.mp4',
-      poster: './media/videos/case3_15fps_cadence_artifact.jpg',
+      poster: './media/videos/case3_15fps_cadence_artifact.webp',
       fps: 15,
       width: 1920,
       height: 1200,
+      video_width: 1920,
+      video_height: 1080,
       num_frames: 90,
       duration_s: 6.0,
-      verdictKind: 'pass',
-      verdictBadge: 'PASS · 帧率效应'
+      verdictLabel: 'PASS'
     },
     {
       id: 'case4_pet_rare_occlusion_spike',
       shortLabel: 'Case 4 · 偶发重遮挡脉冲',
-      title: 'Case 4 · 强遮挡偶发 3 帧真实物理跳变对照（57.3 cm）',
-      subtitle: '重遮挡引发孤立 3 帧跳变与 56.3 cm 回弹，世界系速度与 1–5 帧脉冲检测实时精准拦截（全局仅占 0.063%）。',
+      title: '案例 4：强遮挡偶发 1–3 帧真实物理跳变对照',
+      subtitle: '重遮挡诱发 3 帧 57.3 cm / 659 px 跨屏突跳与回弹，世界系与脉冲检测 100% 精准拦截。',
       video: './media/videos/case4_pet_rare_occlusion_spike.mp4',
-      poster: './media/videos/case4_pet_rare_occlusion_spike.jpg',
+      poster: './media/videos/case4_pet_rare_occlusion_spike.webp',
       fps: 30,
       width: 1920,
       height: 1200,
+      video_width: 1920,
+      video_height: 1080,
       num_frames: 180,
       duration_s: 6.0,
-      verdictKind: 'fail',
-      verdictBadge: 'FAIL · 精准拦截'
+      verdictLabel: '精准拦截'
     }
+  ];
+
+  const PDF_PAGE_TITLES = [
+    'P1 封面与核心结论',
+    'P2 物理失真机理',
+    'P3 全量定量审计',
+    'P4 场景分布核验',
+    'P5 同步时序对照',
+    'P6 案例表与 Case 1',
+    'P7 Case 2 与 Case 3',
+    'P8 Case 4 与标准',
+    'P9 五层质检规范',
+    'P10 附录 A 源码'
   ];
 
   let cases = DEFAULT_CASES.map((c) => ({ ...c }));
@@ -69,10 +88,13 @@
   let currentFrame = 0;
   let playbackRate = 0.5;
   let rafId = null;
+  let videoLoadedForIdx = -1;
   let loadToken = 0;
 
   const video = document.getElementById('stageVideo');
   const stagePoster = document.getElementById('stagePoster');
+  const stageCenterPlay = document.getElementById('stageCenterPlay');
+  const stageBuffering = document.getElementById('stageBuffering');
   const scrubber = document.getElementById('stageScrubber');
   const scrubberHighlight = document.getElementById('scrubberHighlight');
   const timeReadout = document.getElementById('timeReadout');
@@ -90,7 +112,6 @@
   const lblDownloadCurrent = document.getElementById('lblDownloadCurrent');
   const stageTitle = document.getElementById('stageTitle');
   const stageSubtitle = document.getElementById('stageSubtitle');
-  const stageClipBadge = document.getElementById('stageClipBadge');
 
   const tele2d = document.getElementById('tele2d');
   const tele3d = document.getElementById('tele3d');
@@ -103,42 +124,23 @@
   const canvas = document.getElementById('telemetryCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
 
-  const caseTabs = [...document.querySelectorAll('.case-tab')];
+  const caseBtns = [...document.querySelectorAll('.case-card-btn')];
   const speedBtns = [...document.querySelectorAll('.speed-btn')];
 
-  function fmtSize(bytes) {
+  function fmtMiB(bytes) {
     if (!bytes || !Number.isFinite(bytes)) return '';
     return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
   }
 
   function normalizeTelemetry(raw) {
-    let list = [];
-    if (Array.isArray(raw)) {
-      list = raw;
-    } else if (raw && Array.isArray(raw.clips)) {
-      list = raw.clips;
-    } else if (raw && Array.isArray(raw.cases)) {
-      list = raw.cases;
-    } else if (raw && typeof raw === 'object') {
-      list = Object.values(raw).filter((v) => v && typeof v === 'object' && v.id);
-    }
-
+    const list = Array.isArray(raw?.cases) ? raw.cases : (Array.isArray(raw) ? raw : []);
     const byId = new Map(list.map((item) => [item.id, item]));
     return DEFAULT_CASES.map((def, idx) => {
       const m = byId.get(def.id) || list[idx] || {};
-      const hw = m.highlight_window_s;
-      let win = null;
-      if (Array.isArray(hw) && hw.length >= 2) {
-        win = [Number(hw[0]), Number(hw[1])];
-      } else if (hw && typeof hw === 'object' && hw.start != null && hw.end != null) {
-        win = [Number(hw.start), Number(hw.end)];
-      }
       const framesArr = Array.isArray(m.frames) ? m.frames : null;
-      const col = (key) => {
-        if (Array.isArray(m[key])) return m[key];
-        if (framesArr) return framesArr.map((f) => f[key]);
-        return null;
-      };
+      const col = (key) => (Array.isArray(m[key]) ? m[key] : (framesArr ? framesArr.map((f) => f[key]) : null));
+      const hw = m.highlight_window_s;
+      const win = Array.isArray(hw) && hw.length >= 2 ? [Number(hw[0]), Number(hw[1])] : null;
       return {
         ...def,
         ...m,
@@ -164,7 +166,7 @@
         z_m: col('z_m'),
         old25_fail: col('old25_fail'),
         qa_pass: col('qa_pass'),
-        is_spike: col('is_spike'),
+        is_spike: col('is_spike')
       };
     });
   }
@@ -193,13 +195,14 @@
     iconPlay.hidden = playing;
     iconPause.hidden = !playing;
     lblPlayPause.textContent = playing ? '暂停' : '播放';
+    if (stageCenterPlay) stageCenterPlay.hidden = playing || videoLoadedForIdx === currentIdx;
   }
 
   function drawWaveform(c, activeIdx) {
     if (!ctx || !canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cssW = canvas.clientWidth || 720;
-    const cssH = canvas.clientHeight || 126;
+    const cssH = canvas.clientHeight || 110;
     if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
@@ -207,12 +210,11 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    const padL = 36, padR = 38, padT = 10, padB = 18;
+    const padL = 36, padR = 38, padT = 8, padB = 16;
     const plotW = Math.max(20, cssW - padL - padR);
     const plotH = Math.max(20, cssH - padT - padB);
     const n = Math.max(2, c.num_frames);
 
-    // Highlight window shading
     if (c.highlight_win && c.duration_s > 0) {
       const x0 = padL + Math.max(0, Math.min(1, c.highlight_win[0] / c.duration_s)) * plotW;
       const x1 = padL + Math.max(0, Math.min(1, c.highlight_win[1] / c.duration_s)) * plotW;
@@ -220,114 +222,69 @@
       ctx.fillRect(x0, padT, Math.max(4, x1 - x0), plotH);
     }
 
-    // Subtle horizontal grid
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
     ctx.lineWidth = 1;
-    [0, 0.5, 1].forEach((frac) => {
-      const y = padT + plotH * frac;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
-      ctx.stroke();
+    [0, 0.5, 1].forEach((f) => {
+      const y = padT + plotH * f;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
     });
 
-    if (!c.d2d_px || !c.d3d_cm) {
-      ctx.fillStyle = '#8A877F';
-      ctx.font = '12px ui-monospace, monospace';
-      ctx.fillText('正在同步逐帧遥测曲线…', padL + 10, padT + plotH / 2);
-      return;
-    }
+    if (!c.d2d_px || !c.d3d_cm) return;
 
-    // Use sensible capped scales so thresholds (25px and 15cm) align visually at ~36% height
     const max2d = Math.min(120, Math.max(70, Math.max(...c.d2d_px.map((v) => Math.min(v || 0, 120))) * 1.08));
-    const max3d = max2d * (15 / 25); // aligns 25px and 15cm on the exact same dashed threshold line!
-
+    const max3d = max2d * (15 / 25);
     const yFor2d = (v) => padT + plotH * (1 - Math.min(max2d, Math.max(0, v || 0)) / max2d);
     const yFor3d = (v) => padT + plotH * (1 - Math.min(max3d, Math.max(0, v || 0)) / max3d);
     const xForI = (i) => padL + (i / (n - 1)) * plotW;
 
-    // Shared dashed threshold line (25 px / 15 cm)
     const yGate = yFor2d(25);
     ctx.save();
     ctx.setLineDash([5, 4]);
     ctx.strokeStyle = 'rgba(244, 242, 236, 0.42)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padL, yGate);
-    ctx.lineTo(padL + plotW, yGate);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, yGate); ctx.lineTo(padL + plotW, yGate); ctx.stroke();
     ctx.restore();
 
-    // Axis labels
     ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-    ctx.fillStyle = '#D97757';
-    ctx.textAlign = 'right';
+    ctx.fillStyle = '#D97757'; ctx.textAlign = 'right';
     ctx.fillText(Math.round(max2d) + 'px', padL - 5, padT + 8);
     ctx.fillText('25px', padL - 5, yGate + 3);
-    ctx.fillStyle = '#488AF3';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = '#488AF3'; ctx.textAlign = 'left';
     ctx.fillText(Math.round(max3d) + 'cm', padL + plotW + 5, padT + 8);
     ctx.fillText('15cm', padL + plotW + 5, yGate + 3);
 
-    // Spike frames subtle crimson markers
     if (c.is_spike) {
       ctx.fillStyle = 'rgba(227, 105, 91, 0.25)';
       for (let i = 0; i < n; i++) {
-        if (c.is_spike[i]) {
-          const x = xForI(i);
-          ctx.fillRect(x - 2, padT, 4, plotH);
-        }
+        if (c.is_spike[i]) ctx.fillRect(xForI(i) - 2, padT, 4, plotH);
       }
     }
 
-    // 2D px curve (Clay #D97757)
-    ctx.strokeStyle = '#D97757';
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = '#D97757'; ctx.lineWidth = 1.65;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const x = xForI(i), y = yFor2d(c.d2d_px[i]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // World 3D cm curve (Blue #488AF3)
-    ctx.strokeStyle = '#488AF3';
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = '#488AF3'; ctx.lineWidth = 1.65;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const x = xForI(i), y = yFor3d(c.d3d_cm[i]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // Playhead
     const px = xForI(Math.max(0, Math.min(n - 1, activeIdx)));
-    ctx.strokeStyle = '#FAF9F5';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(px, padT - 2);
-    ctx.lineTo(px, padT + plotH + 2);
-    ctx.stroke();
+    ctx.strokeStyle = '#FAF9F5'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(px, padT - 2); ctx.lineTo(px, padT + plotH + 2); ctx.stroke();
 
-    // Dots at playhead
-    ctx.fillStyle = '#D97757';
-    ctx.beginPath();
-    ctx.arc(px, yFor2d(c.d2d_px[activeIdx]), 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = '#D97757'; ctx.beginPath(); ctx.arc(px, yFor2d(c.d2d_px[activeIdx]), 3.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#488AF3'; ctx.beginPath(); ctx.arc(px, yFor3d(c.d3d_cm[activeIdx]), 3.3, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = '#488AF3';
-    ctx.beginPath();
-    ctx.arc(px, yFor3d(c.d3d_cm[activeIdx]), 3.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Bottom time ticks
-    ctx.fillStyle = '#8A877F';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8A877F'; ctx.textAlign = 'center';
     for (let s = 0; s <= Math.round(c.duration_s); s += 1) {
-      const x = padL + (s / Math.max(c.duration_s, 0.1)) * plotW;
-      ctx.fillText(s + 's', x, cssH - 4);
+      ctx.fillText(s + 's', padL + (s / Math.max(c.duration_s, 0.1)) * plotW, cssH - 3);
     }
   }
 
@@ -354,16 +311,13 @@
 
       tele2d.innerHTML = `${v2d.toFixed(1)}<span class="tele-unit">px/帧</span>`;
       tele2d.className = 'tele-val' + (oldFail ? ' alert' : '');
-
       tele3d.innerHTML = `${v3d.toFixed(1)}<span class="tele-unit">cm/帧</span>`;
       tele3d.className = 'tele-val' + (!qaOk || isSpk ? ' alert' : ' safe');
-
       teleRot.innerHTML = `${vRot.toFixed(2)}<span class="tele-unit">°/帧</span>`;
       teleZ.innerHTML = `${vZ > 0 ? vZ.toFixed(2) : '—'}<span class="tele-unit">${vZ > 0 ? 'm' : ''}</span>`;
 
       pillOld25.className = 'verdict-pill ' + (oldFail ? 'is-warn' : 'is-ok');
       valOld25.textContent = oldFail ? '触发报警 (>25 px)' : '未触发';
-
       pillQa.className = 'verdict-pill ' + (qaOk && !isSpk ? 'is-ok' : 'is-warn');
       valQa.textContent = isSpk ? '异常脉冲拦截' : (qaOk ? '正常通过' : '三维超限拦截');
     }
@@ -371,32 +325,58 @@
     drawWaveform(c, idx);
   }
 
-  function loadCase(idx, autoPlay = false) {
-    currentIdx = idx;
+  function ensureVideoLoaded(targetTime = null, autoPlay = false) {
+    const c = cases[currentIdx];
     const myToken = ++loadToken;
-    const c = cases[idx];
-    caseTabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
-
-    // Immediately cover viewport with crisp 1920x1200 poster to eliminate any stale-frame flash
-    if (stagePoster) {
-      stagePoster.src = c.poster;
-      stagePoster.alt = c.title;
-      stagePoster.hidden = false;
+    if (videoLoadedForIdx !== currentIdx) {
+      videoLoadedForIdx = currentIdx;
+      stageBuffering.hidden = false;
+      if (stageCenterPlay) stageCenterPlay.hidden = true;
+      video.poster = c.poster;
+      video.src = c.video;
+      video.playbackRate = playbackRate;
+      video.load();
+      const onReady = () => {
+        if (myToken !== loadToken) return;
+        stageBuffering.hidden = true;
+        if (targetTime != null) {
+          try { video.currentTime = targetTime; } catch (_) {}
+        }
+        stagePoster.hidden = true;
+        if (autoPlay) video.play().catch(() => {});
+      };
+      video.addEventListener('loadeddata', onReady, { once: true });
+      video.addEventListener('canplay', onReady, { once: true });
+      video.addEventListener('error', () => {
+        if (myToken !== loadToken) return;
+        stageBuffering.hidden = true;
+      }, { once: true });
+    } else {
+      if (targetTime != null) video.currentTime = targetTime;
+      if (autoPlay) video.play().catch(() => {});
     }
+  }
 
+  function selectCase(idx) {
+    currentIdx = idx;
+    ++loadToken;
+    videoLoadedForIdx = -1;
+    const c = cases[idx];
+
+    caseBtns.forEach((b, i) => b.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
     video.pause();
-    setPlayUI(false);
-    video.poster = c.poster;
-    video.src = c.video;
-    video.playbackRate = playbackRate;
+    video.removeAttribute('src');
     video.load();
 
-    const revealVideo = () => {
-      if (myToken !== loadToken) return;
-      if (stagePoster) stagePoster.hidden = true;
-    };
-    video.addEventListener('loadeddata', revealVideo, { once: true });
-    video.addEventListener('canplay', revealVideo, { once: true });
+    const wantPoster = c.poster.replace(/^\.\//, '');
+    if (!(stagePoster.getAttribute('src') || '').endsWith(wantPoster)) {
+      stagePoster.src = c.poster;
+    }
+    stagePoster.alt = c.title;
+    stagePoster.hidden = false;
+    stageBuffering.hidden = true;
+    if (stageCenterPlay) stageCenterPlay.hidden = false;
+    setPlayUI(false);
 
     scrubber.min = '0';
     scrubber.max = String(Math.max(0, c.num_frames - 1));
@@ -415,77 +395,76 @@
     hudRes.textContent = `${c.width}×${c.height} (${c.video_width}×${c.video_height} 原画) · ${c.fps} fps`;
     stageTitle.textContent = c.title;
     stageSubtitle.textContent = c.subtitle;
-    const szTxt = c.file_bytes ? ` · ${fmtSize(c.file_bytes)}` : '';
-    stageClipBadge.textContent = `${c.width}×${c.height} · ${c.fps} fps · ${c.num_frames} 帧${szTxt}`;
     btnDownloadCurrent.href = c.video;
     btnDownloadCurrent.setAttribute('download', `${c.id}.mp4`);
-    lblDownloadCurrent.textContent = c.file_bytes ? `下载 1080p 原片 (${fmtSize(c.file_bytes)})` : '下载 1080p 原片';
+    lblDownloadCurrent.textContent = c.file_bytes ? `下载原分辨率 MP4 (${fmtMiB(c.file_bytes)})` : '下载原分辨率 MP4';
 
     updateFrameUI(0);
-    if (autoPlay) {
-      video.play().then(() => { setPlayUI(true); revealVideo(); }).catch(() => {});
+  }
+
+  function togglePlay() {
+    if (videoLoadedForIdx !== currentIdx) {
+      ensureVideoLoaded(timeFromFrame(cases[currentIdx], currentFrame), true);
+      return;
+    }
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  }
+
+  function seekToFrame(idx) {
+    const c = cases[currentIdx];
+    const clamped = Math.max(0, Math.min(c.num_frames - 1, idx));
+    const t = timeFromFrame(c, clamped) + 1e-4;
+    updateFrameUI(clamped);
+    if (videoLoadedForIdx === currentIdx) {
+      video.pause();
+      video.currentTime = t;
+    } else {
+      ensureVideoLoaded(t, false);
     }
   }
 
   function syncLoop() {
     if (!video.paused && !video.ended) {
-      const c = cases[currentIdx];
-      const f = frameFromTime(c, video.currentTime);
+      const f = frameFromTime(cases[currentIdx], video.currentTime);
       if (f !== currentFrame) updateFrameUI(f);
       rafId = requestAnimationFrame(syncLoop);
     }
   }
 
+  video.addEventListener('waiting', () => { stageBuffering.hidden = false; });
+  video.addEventListener('playing', () => { stageBuffering.hidden = true; stagePoster.hidden = true; });
   video.addEventListener('play', () => {
     setPlayUI(true);
     video.playbackRate = playbackRate;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(syncLoop);
   });
-
   video.addEventListener('pause', () => {
     setPlayUI(false);
     if (rafId) cancelAnimationFrame(rafId);
-    updateFrameUI(frameFromTime(cases[currentIdx], video.currentTime));
+    if (videoLoadedForIdx === currentIdx) {
+      updateFrameUI(frameFromTime(cases[currentIdx], video.currentTime));
+    }
   });
-
   video.addEventListener('timeupdate', () => {
-    updateFrameUI(frameFromTime(cases[currentIdx], video.currentTime));
-  });
-
-  video.addEventListener('click', () => {
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
-  });
-
-  btnPlayPause.addEventListener('click', () => {
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
-  });
-
-  function seekToFrame(idx) {
-    const c = cases[currentIdx];
-    const clamped = Math.max(0, Math.min(c.num_frames - 1, idx));
-    video.pause();
-    video.currentTime = timeFromFrame(c, clamped) + 1e-4;
-    updateFrameUI(clamped);
-  }
-
-  btnStepPrev.addEventListener('click', () => seekToFrame(currentFrame - 1));
-  btnStepNext.addEventListener('click', () => seekToFrame(currentFrame + 1));
-
-  btnJumpBurst.addEventListener('click', () => {
-    const c = cases[currentIdx];
-    if (c.highlight_win) {
-      seekToFrame(frameFromTime(c, c.highlight_win[0]));
-    } else {
-      seekToFrame(Math.floor(c.num_frames / 2));
+    if (videoLoadedForIdx === currentIdx) {
+      updateFrameUI(frameFromTime(cases[currentIdx], video.currentTime));
     }
   });
 
-  scrubber.addEventListener('input', () => {
-    seekToFrame(Number(scrubber.value));
+  video.addEventListener('click', togglePlay);
+  stagePoster.addEventListener('click', togglePlay);
+  if (stageCenterPlay) stageCenterPlay.addEventListener('click', togglePlay);
+  btnPlayPause.addEventListener('click', togglePlay);
+  btnStepPrev.addEventListener('click', () => seekToFrame(currentFrame - 1));
+  btnStepNext.addEventListener('click', () => seekToFrame(currentFrame + 1));
+  btnJumpBurst.addEventListener('click', () => {
+    const c = cases[currentIdx];
+    const f = c.highlight_win ? frameFromTime(c, c.highlight_win[0]) : Math.floor(c.num_frames / 2);
+    seekToFrame(f);
   });
+  scrubber.addEventListener('input', () => seekToFrame(Number(scrubber.value)));
 
   speedBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -496,179 +475,135 @@
   });
 
   btnFullscreen.addEventListener('click', () => {
+    if (videoLoadedForIdx !== currentIdx) ensureVideoLoaded(timeFromFrame(cases[currentIdx], currentFrame), true);
     if (video.requestFullscreen) video.requestFullscreen();
     else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
   });
 
-  caseTabs.forEach((tab) => {
-    tab.addEventListener('click', () => loadCase(Number(tab.dataset.case), false));
+  caseBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectCase(Number(btn.dataset.case)));
   });
 
-  // Click waveform to seek directly to frame
   if (canvas) {
     canvas.addEventListener('click', (ev) => {
       const rect = canvas.getBoundingClientRect();
       const padL = 36, padR = 38;
       const plotW = Math.max(20, rect.width - padL - padR);
       const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left - padL) / plotW));
-      const c = cases[currentIdx];
-      seekToFrame(Math.round(frac * (c.num_frames - 1)));
+      seekToFrame(Math.round(frac * (cases[currentIdx].num_frames - 1)));
     });
   }
 
-  window.addEventListener('resize', () => {
-    drawWaveform(cases[currentIdx], currentFrame);
-  });
+  window.addEventListener('resize', () => drawWaveform(cases[currentIdx], currentFrame));
 
-  // Render 2x2 Video Download Matrix
-  function renderVideoDownloadMatrix() {
-    const grid = document.getElementById('videoDownloadGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    cases.forEach((c, idx) => {
-      const card = document.createElement('div');
-      card.className = 'vdl-card';
-      const badgeCls = c.verdictKind === 'fail' ? 'badge-no' : 'badge-ok';
-      const sizeStr = c.file_bytes ? fmtSize(c.file_bytes) : '1080p MP4';
-      card.innerHTML = `
-        <div class="vdl-poster" data-play-case="${idx}" title="点击跳转至剧场播放">
-          <img src="${c.poster}" alt="${c.title}" loading="lazy">
-          <div class="vdl-play-overlay">
-            <div class="vdl-play-circle">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3v10l8-5-8-5z"/></svg>
-            </div>
-          </div>
-          <div class="vdl-poster-badges">
-            <span class="vdl-tag">${c.width}×${c.height} · ${c.fps} fps · ${c.duration_s.toFixed(1)}s</span>
-            <span class="vdl-tag">${sizeStr}</span>
-          </div>
-        </div>
-        <div class="vdl-body">
-          <div>
-            <div class="vdl-title-row">
-              <h4>${c.shortLabel}</h4>
-              <span class="badge ${badgeCls}">${c.verdictBadge}</span>
-            </div>
-            <p>${c.subtitle}</p>
-          </div>
-          <div class="vdl-actions">
-            <button class="btn" type="button" data-play-case="${idx}">在剧场中播放</button>
-            <a class="btn btn-primary" href="${c.video}" download="${c.id}.mp4">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-              下载原分辨率 MP4
-            </a>
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-
-    grid.querySelectorAll('[data-play-case]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const idx = Number(el.getAttribute('data-play-case'));
-        loadCase(idx, true);
-        document.getElementById('theater').scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-  }
-
-  // Gallery Filter Tabs
+  // Section 3: Clean 2-Tab Gallery Switcher
   const filterTabs = [...document.querySelectorAll('.filter-tab')];
   const galleryCards = [...document.querySelectorAll('.gallery-card')];
   filterTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
       const f = btn.dataset.filter;
       filterTabs.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-      galleryCards.forEach((card) => {
-        card.hidden = f !== 'all' && card.dataset.kind !== f;
-      });
+      galleryCards.forEach((card) => { card.hidden = card.dataset.kind !== f; });
     });
   });
 
-  // Full-Resolution Lightbox
-  const lb = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lbImg');
-  const lbTitle = document.getElementById('lbTitle');
-  const lbStage = document.getElementById('lbStage');
-  const lbDownload = document.getElementById('lbDownload');
-  const lbZoom = document.getElementById('lbZoom');
-  const lbPrev = document.getElementById('lbPrev');
-  const lbNext = document.getElementById('lbNext');
-  const lbClose = document.getElementById('lbClose');
-  const lbTriggers = [...document.querySelectorAll('[data-lightbox]')];
-  let lbIndex = 0;
+  // Instant 10-Page WebP PDF Reader Modal (Lazy-loaded on open!)
+  const pdfModal = document.getElementById('pdfModal');
+  const pdfModalTitle = document.getElementById('pdfModalTitle');
+  const pdfPageStrip = document.getElementById('pdfPageStrip');
+  const pdfReaderStage = document.getElementById('pdfReaderStage');
+  const pdfPrev = document.getElementById('pdfPrev');
+  const pdfNext = document.getElementById('pdfNext');
+  const pdfModeToggle = document.getElementById('pdfModeToggle');
+  const pdfClose = document.getElementById('pdfClose');
+  let pdfPage = 1;
+  let pdfScrollAll = false;
 
-  function openLightbox(index) {
-    lbIndex = (index + lbTriggers.length) % lbTriggers.length;
-    const t = lbTriggers[lbIndex];
-    const src = t.getAttribute('data-lightbox');
-    const title = t.getAttribute('data-title') || '';
-    lbImg.src = src;
-    lbImg.alt = title;
-    lbTitle.textContent = title;
-    lbDownload.href = src;
-    lbStage.classList.remove('zoomed');
-    lbZoom.textContent = '1:1 原图尺寸';
-    lb.hidden = false;
-    document.body.style.overflow = 'hidden';
+  function pageUrl(p) {
+    return `./media/handbook_pages/page-${String(p).padStart(2, '0')}.webp`;
   }
 
-  function closeLightbox() {
-    lb.hidden = true;
+  function renderPdfModal() {
+    pdfModalTitle.textContent = pdfScrollAll
+      ? 'DepthCore 第一视角手部标注连续性质检标准报告 · 全部 10 页连续阅读'
+      : `DepthCore 第一视角手部标注连续性质检标准报告 · 第 ${pdfPage} / 10 页`;
+    pdfPrev.hidden = pdfScrollAll;
+    pdfNext.hidden = pdfScrollAll;
+    pdfModeToggle.textContent = pdfScrollAll ? '切换单页翻阅' : '全部 10 页连续滚动';
+
+    pdfPageStrip.querySelectorAll('.pg-pill').forEach((pill, i) => {
+      pill.setAttribute('aria-current', !pdfScrollAll && i + 1 === pdfPage ? 'page' : 'false');
+    });
+
+    pdfReaderStage.innerHTML = '';
+    if (pdfScrollAll) {
+      for (let p = 1; p <= 10; p++) {
+        const sheet = document.createElement('div');
+        sheet.className = 'pdf-page-sheet';
+        sheet.id = `pdf-sheet-${p}`;
+        sheet.innerHTML = `<img src="${pageUrl(p)}" alt="技术报告第 ${p} 页" loading="${p <= 2 ? 'eager' : 'lazy'}" decoding="async">`;
+        pdfReaderStage.appendChild(sheet);
+      }
+    } else {
+      const sheet = document.createElement('div');
+      sheet.className = 'pdf-page-sheet';
+      sheet.innerHTML = `<img src="${pageUrl(pdfPage)}" alt="技术报告第 ${pdfPage} 页" loading="eager" decoding="async">`;
+      pdfReaderStage.appendChild(sheet);
+      // Warm-prefetch next page quietly for instant flip
+      if (pdfPage < 10) {
+        const preload = new Image();
+        preload.src = pageUrl(pdfPage + 1);
+      }
+      pdfReaderStage.scrollTop = 0;
+    }
+  }
+
+  if (pdfPageStrip) {
+    PDF_PAGE_TITLES.forEach((label, i) => {
+      const p = i + 1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pg-pill';
+      btn.textContent = `P${p}`;
+      btn.title = label;
+      btn.addEventListener('click', () => {
+        pdfPage = p;
+        if (pdfScrollAll) {
+          const el = document.getElementById(`pdf-sheet-${p}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          renderPdfModal();
+        }
+      });
+      pdfPageStrip.appendChild(btn);
+    });
+  }
+
+  function openPdfModal(startPage = 1) {
+    pdfPage = startPage;
+    pdfModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderPdfModal();
+  }
+
+  function closePdfModal() {
+    pdfModal.hidden = true;
     document.body.style.overflow = '';
   }
 
-  lbTriggers.forEach((t, i) => t.addEventListener('click', () => openLightbox(i)));
-  lbClose.addEventListener('click', closeLightbox);
-  lbPrev.addEventListener('click', () => openLightbox(lbIndex - 1));
-  lbNext.addEventListener('click', () => openLightbox(lbIndex + 1));
+  document.getElementById('btnOpenPdfReader').addEventListener('click', () => openPdfModal(1));
+  document.getElementById('pdfCoverCard').addEventListener('click', () => openPdfModal(1));
+  pdfClose.addEventListener('click', closePdfModal);
+  pdfPrev.addEventListener('click', () => { if (pdfPage > 1) { pdfPage--; renderPdfModal(); } });
+  pdfNext.addEventListener('click', () => { if (pdfPage < 10) { pdfPage++; renderPdfModal(); } });
+  pdfModeToggle.addEventListener('click', () => { pdfScrollAll = !pdfScrollAll; renderPdfModal(); });
+  pdfReaderStage.addEventListener('click', (e) => { if (e.target === pdfReaderStage) closePdfModal(); });
 
-  function toggleZoom() {
-    const z = lbStage.classList.toggle('zoomed');
-    lbZoom.textContent = z ? '适应窗口' : '1:1 原图尺寸';
-  }
-
-  lbZoom.addEventListener('click', toggleZoom);
-  lbImg.addEventListener('click', (e) => { e.stopPropagation(); toggleZoom(); });
-  lbStage.addEventListener('click', (e) => { if (e.target === lbStage) closeLightbox(); });
-
-  // Keyboard shortcuts (Esc for lightbox, ←/→ for lightbox or video frame step)
-  document.addEventListener('keydown', (e) => {
-    if (e.target && e.target.closest('input, textarea, select')) return;
-    if (!lb.hidden) {
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
-      else if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
-      return;
-    }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); seekToFrame(currentFrame - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); seekToFrame(currentFrame + 1); }
-  });
-
-  // Collapsible 10-Page PDF Chapter TOC Drawer (zero iframe compositing glitch)
-  const btnToggleToc = document.getElementById('btnToggleToc');
-  const lblToggleToc = document.getElementById('lblToggleToc');
-  const pdfTocDrawer = document.getElementById('pdfTocDrawer');
-  const btnCloseToc = document.getElementById('btnCloseToc');
-
-  function setTocOpen(open) {
-    if (!pdfTocDrawer || !btnToggleToc) return;
-    pdfTocDrawer.hidden = !open;
-    btnToggleToc.setAttribute('aria-expanded', String(open));
-    if (lblToggleToc) lblToggleToc.textContent = open ? '收起 10 页章节目录' : '10 页章节目录速览';
-    if (open) {
-      pdfTocDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }
-
-  if (btnToggleToc) btnToggleToc.addEventListener('click', () => setTocOpen(pdfTocDrawer.hidden));
-  if (btnCloseToc) btnCloseToc.addEventListener('click', () => setTocOpen(false));
-
-  // Python Tool Source Preview & Lightweight Syntax Highlighter
+  // Python Source Viewer Modal (Lazy-fetched on open!)
+  const codeModal = document.getElementById('codeModal');
   const codeViewer = document.getElementById('codeViewer');
-  const btnExpandCode = document.getElementById('btnExpandCode');
-  const btnCopyCli = document.getElementById('btnCopyCli');
-  const btnCopyCode = document.getElementById('btnCopyCode');
+  const codeClose = document.getElementById('codeClose');
+  const codeBackdrop = document.getElementById('codeModalBackdrop');
   let rawPyCode = '';
 
   function escapeHtml(s) {
@@ -676,20 +611,12 @@
   }
 
   function highlightPython(code) {
-    const kw = new Set([
-      'from', 'import', 'def', 'return', 'for', 'in', 'if', 'elif', 'else',
-      'and', 'or', 'not', 'as', 'continue', 'break', 'True', 'False', 'None'
-    ]);
+    const kw = new Set(['from', 'import', 'def', 'return', 'for', 'in', 'if', 'elif', 'else', 'and', 'or', 'not', 'as', 'continue', 'break', 'True', 'False', 'None']);
     return code.split('\n').map((line) => {
-      let out = '';
-      let i = 0;
-      const n = line.length;
+      let out = '', i = 0, n = line.length;
       while (i < n) {
         const ch = line[i];
-        if (ch === '#') {
-          out += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`;
-          break;
-        }
+        if (ch === '#') { out += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`; break; }
         if (ch === '"' || ch === "'") {
           const triple = line.slice(i, i + 3) === ch.repeat(3);
           const delim = triple ? ch.repeat(3) : ch;
@@ -700,83 +627,171 @@
             j++;
           }
           out += `<span class="tok-str">${escapeHtml(line.slice(i, j))}</span>`;
-          i = j;
-          continue;
+          i = j; continue;
         }
         if (/[A-Za-z_]/.test(ch)) {
           let j = i + 1;
           while (j < n && /[A-Za-z0-9_]/.test(line[j])) j++;
-          const word = line.slice(i, j);
-          if (kw.has(word)) {
-            out += `<span class="tok-kw">${word}</span>`;
-          } else if (line[j] === '(') {
-            out += `<span class="tok-fn">${word}</span>`;
-          } else {
-            out += word;
-          }
-          i = j;
-          continue;
+          const w = line.slice(i, j);
+          if (kw.has(w)) out += `<span class="tok-kw">${w}</span>`;
+          else if (line[j] === '(') out += `<span class="tok-fn">${w}</span>`;
+          else out += w;
+          i = j; continue;
         }
         if (/[0-9]/.test(ch)) {
           let j = i + 1;
           while (j < n && /[0-9.eE+-]/.test(line[j])) j++;
           out += `<span class="tok-num">${line.slice(i, j)}</span>`;
-          i = j;
-          continue;
+          i = j; continue;
         }
-        out += escapeHtml(ch);
-        i++;
+        out += escapeHtml(ch); i++;
       }
       return out;
     }).join('\n');
   }
 
-  fetch('./assets/depthcore_hand_continuity_qa.py')
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
-    .then((txt) => {
-      rawPyCode = txt;
-      codeViewer.innerHTML = `<code>${highlightPython(txt)}</code>`;
-    })
-    .catch(() => {
-      codeViewer.textContent = '请点击上方按钮直接下载 depthcore_hand_continuity_qa.py 查看完整源码。';
-    });
+  function openCodeModal() {
+    codeModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (!rawPyCode) {
+      fetch('./assets/depthcore_hand_continuity_qa.py')
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((txt) => {
+          rawPyCode = txt;
+          codeViewer.innerHTML = `<code>${highlightPython(txt)}</code>`;
+        })
+        .catch(() => { codeViewer.textContent = '请点击右上角按钮直接下载 depthcore_hand_continuity_qa.py 查看源码。'; });
+    }
+  }
 
-  btnExpandCode.addEventListener('click', () => {
-    const exp = codeViewer.classList.toggle('expanded');
-    btnExpandCode.textContent = exp ? '收起代码预览' : '展开全部代码';
-  });
+  function closeCodeModal() {
+    codeModal.hidden = true;
+    document.body.style.overflow = '';
+  }
 
-  function copyWithFeedback(text, btn, origLabel) {
+  function copyWithFeedback(text, btn, orig) {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(text).then(() => {
       btn.textContent = '已复制';
-      setTimeout(() => { btn.textContent = origLabel; }, 1600);
+      setTimeout(() => { btn.textContent = orig; }, 1500);
     }).catch(() => {});
   }
 
-  btnCopyCli.addEventListener('click', () => {
-    copyWithFeedback(
-      'python depthcore_hand_continuity_qa.py --hand hand_camera.npz --pose camera_pose.npz --profile high_motion_closeup',
-      btnCopyCli,
-      '一键复制命令'
-    );
+  document.getElementById('btnOpenCodeModal').addEventListener('click', openCodeModal);
+  codeClose.addEventListener('click', closeCodeModal);
+  codeBackdrop.addEventListener('click', (e) => { if (e.target === codeBackdrop) closeCodeModal(); });
+  document.getElementById('btnCopyCli').addEventListener('click', (e) => copyWithFeedback(CLI_CMD, e.currentTarget, '复制命令'));
+  document.getElementById('btnCopyCliModal').addEventListener('click', (e) => copyWithFeedback(CLI_CMD, e.currentTarget, '复制命令'));
+  document.getElementById('btnCopyCodeModal').addEventListener('click', (e) => {
+    if (rawPyCode) copyWithFeedback(rawPyCode, e.currentTarget, '复制全部源码');
   });
 
-  btnCopyCode.addEventListener('click', () => {
-    if (rawPyCode) copyWithFeedback(rawPyCode, btnCopyCode, '复制源码');
+  // Full-Resolution 1:1 Image Lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbStage = document.getElementById('lbStage');
+  const lbDownload = document.getElementById('lbDownload');
+  const lbZoom = document.getElementById('lbZoom');
+  const lbTriggers = [...document.querySelectorAll('[data-lightbox]')];
+  let lbIndex = 0;
+
+  function openLightbox(index) {
+    lbIndex = (index + lbTriggers.length) % lbTriggers.length;
+    const t = lbTriggers[lbIndex];
+    const src = t.getAttribute('data-lightbox');
+    const title = t.getAttribute('data-title') || '';
+    lbImg.src = src; lbImg.alt = title; lbTitle.textContent = title; lbDownload.href = src;
+    lbStage.classList.remove('zoomed'); lbZoom.textContent = '1:1 原图尺寸';
+    lb.hidden = false; document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lb.hidden = true; document.body.style.overflow = '';
+  }
+
+  function toggleZoom() {
+    const z = lbStage.classList.toggle('zoomed');
+    lbZoom.textContent = z ? '适应窗口' : '1:1 原图尺寸';
+  }
+
+  lbTriggers.forEach((t, i) => t.addEventListener('click', () => openLightbox(i)));
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', () => openLightbox(lbIndex - 1));
+  document.getElementById('lbNext').addEventListener('click', () => openLightbox(lbIndex + 1));
+  lbZoom.addEventListener('click', toggleZoom);
+  lbImg.addEventListener('click', (e) => { e.stopPropagation(); toggleZoom(); });
+  lbStage.addEventListener('click', (e) => { if (e.target === lbStage) closeLightbox(); });
+
+  // Unified Keyboard Navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.target && e.target.closest('input, textarea, select')) return;
+    if (!pdfModal.hidden) {
+      if (e.key === 'Escape') closePdfModal();
+      else if (!pdfScrollAll && e.key === 'ArrowLeft' && pdfPage > 1) { pdfPage--; renderPdfModal(); }
+      else if (!pdfScrollAll && e.key === 'ArrowRight' && pdfPage < 10) { pdfPage++; renderPdfModal(); }
+      return;
+    }
+    if (!codeModal.hidden) {
+      if (e.key === 'Escape') closeCodeModal();
+      return;
+    }
+    if (!lb.hidden) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+      else if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+      return;
+    }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); seekToFrame(currentFrame - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); seekToFrame(currentFrame + 1); }
   });
 
-  // Boot: Load synchronized telemetry.json then initialize video theater & matrix
-  fetch('./data/telemetry.json')
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-    .then((data) => {
-      cases = normalizeTelemetry(data);
-    })
-    .catch(() => {
-      cases = DEFAULT_CASES.map((c) => ({ ...c }));
-    })
-    .finally(() => {
-      renderVideoDownloadMatrix();
-      loadCase(0, false);
-    });
+  // Lazy-load telemetry.json only when #theater approaches viewport (keeps above-the-fold payload < 420 KiB!)
+  let telemetryStarted = false;
+  function loadTelemetryOnce() {
+    if (telemetryStarted) return;
+    telemetryStarted = true;
+    fetch('./data/telemetry.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((data) => {
+        cases = normalizeTelemetry(data);
+        cases.forEach((c, i) => {
+          const metaEl = document.querySelector(`[data-case-meta="${i}"]`);
+          if (metaEl) {
+            const sz = c.file_bytes ? ` · ${fmtMiB(c.file_bytes)}` : '';
+            metaEl.textContent = `${c.fps} fps · ${c.verdictLabel}${sz}`;
+          }
+        });
+        const c = cases[currentIdx];
+        if (c.highlight_win && c.duration_s > 0) {
+          const leftPct = Math.max(0, Math.min(100, (c.highlight_win[0] / c.duration_s) * 100));
+          const widthPct = Math.max(2, Math.min(100 - leftPct, ((c.highlight_win[1] - c.highlight_win[0]) / c.duration_s) * 100));
+          scrubberHighlight.style.left = leftPct + '%';
+          scrubberHighlight.style.width = widthPct + '%';
+          scrubberHighlight.hidden = false;
+        }
+        stageTitle.textContent = c.title;
+        stageSubtitle.textContent = c.subtitle;
+        lblDownloadCurrent.textContent = c.file_bytes ? `下载原分辨率 MP4 (${fmtMiB(c.file_bytes)})` : '下载原分辨率 MP4';
+        updateFrameUI(currentFrame);
+      })
+      .catch(() => {});
+  }
+
+  selectCase(0);
+  const theaterEl = document.getElementById('theater');
+  if ('IntersectionObserver' in window && theaterEl) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        loadTelemetryOnce();
+      }
+    }, { rootMargin: '360px 0px' });
+    io.observe(theaterEl);
+  } else {
+    loadTelemetryOnce();
+  }
+  if (theaterEl) {
+    theaterEl.addEventListener('pointerdown', loadTelemetryOnce, { once: true });
+  }
 })();

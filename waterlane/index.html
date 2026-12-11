@@ -3,11 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第一视角手部标注时间连续性：物理验证与实景诊断 · DepthCore</title>
-  <meta name="description" content="DepthCore 214.10 小时第一视角手部标注全量审计、原分辨率 1920×1080 778 顶点 MANO 网格实景视频剧场、技术报告 PDF 与独立 Python 核验工具。">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>第一视角手部标注连续性 · 物理分析与质检标准 · DepthCore</title>
+  <meta name="description" content="DepthCore 214.10 小时第一视角手部标注全量审计、10 页官方技术报告 PDF 秒开翻阅、独立 Python 质检脚本与原分辨率 1920×1200 MANO 网格实景视频剧场。">
   <link rel="stylesheet" href="../shared/styles/base.css">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -17,95 +14,136 @@
       <a class="brand-link" href="../">
         <img class="brand-logo" src="../shared/brand/depthcore-logo.svg" alt="DepthCore">
         <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-sub">水巷科技 · 第一视角手部标注连续性专题</span>
+        <span class="brand-sub">水巷科技 · 手部连续性核验</span>
       </a>
       <nav class="site-nav" aria-label="页内导航">
-        <a href="#theater">1080p 实景剧场</a>
-        <a href="#diagnostics">诊断图集</a>
-        <a href="#downloads" class="nav-cta">报告与工具下载</a>
+        <a href="#report">技术报告 PDF</a>
+        <a href="#theater">1080p 实景视频</a>
+        <a href="#diagnostics">标注图与统计</a>
+        <a href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" class="nav-cta" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">下载 PDF</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero -->
-    <section class="wl-hero">
-      <p class="overline">DepthCore Egocentric Hand Continuity Standard · 214.10 h Full Audit</p>
-      <h1 class="serif-title">第一视角手部标注时间连续性：物理验证与实景诊断</h1>
-      <p class="wl-lead">
-        面向 214.10 小时交付数据集（880 条完整视频、1,278 个片段、4,426 万有效手帧对）开展全量物理审计。定量与逐帧 778 顶点 MANO 网格实拍表明：2D 图像域 25 px 阈值告警主要由近距透视放大、头部转动耦合与 15 fps 步长引起，97.96% 宠物场景告警属真实物理运动；世界系三维运动学与 1–5 帧脉冲检测可将偶发遮挡跳变精准分离。
-      </p>
+    <!-- Section 1: PDF-First Above-the-Fold Hero Split -->
+    <section class="hero-pdf" id="report">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <h1 class="hero-title">第一视角手部标注连续性 · 物理分析与质检标准</h1>
+          <p class="hero-summary">
+            基于 214.10 小时交付数据（880 条完整视频、4,426 万有效手帧对）全量物理审计：2D 图像域 25 px 告警主要由近距透视放大、头部转动与 15 fps 步长引起，世界系三维运动学与 1–5 帧脉冲检测可精准分离极偶发遮挡跳变。
+          </p>
 
-      <div class="kpi-strip" role="list" aria-label="核心审计指标">
-        <div class="kpi-cell" role="listitem">
-          <div class="kpi-value accent">0 / 4,426万</div>
-          <div class="kpi-label">2D / 3D 重投影偏差</div>
-          <div class="kpi-sub">0.000% · max p95 = 8.05e-5 px</div>
-        </div>
-        <div class="kpi-cell" role="listitem">
-          <div class="kpi-value">97.96%</div>
-          <div class="kpi-label">宠物告警属真实运动</div>
-          <div class="kpi-sub">世界系位移 &le; 10 cm/帧（全局 97.95%）</div>
-        </div>
-        <div class="kpi-cell" role="listitem">
-          <div class="kpi-value">0.063%</div>
-          <div class="kpi-label">偶发重遮挡物理跳变</div>
-          <div class="kpi-sub">世界系 &gt; 15 cm/帧（全局 0.043%）</div>
-        </div>
-        <div class="kpi-cell" role="listitem">
-          <div class="kpi-value">1920×1080</div>
-          <div class="kpi-label">原分辨率 MANO 实拍</div>
-          <div class="kpi-sub">778 顶点三角网格 · 左手蓝 / 右手橙</div>
-        </div>
-      </div>
+          <div class="stat-hairline" role="list" aria-label="核心审计指标">
+            <div class="stat-item" role="listitem">
+              <strong class="clay">0 / 4,426万</strong>
+              <span>2D/3D 重投影偏差</span>
+            </div>
+            <div class="stat-item" role="listitem">
+              <strong>97.96%</strong>
+              <span>宠物告警属真实运动</span>
+            </div>
+            <div class="stat-item" role="listitem">
+              <strong>0.063%</strong>
+              <span>偶发遮挡物理跳变</span>
+            </div>
+          </div>
 
-      <div class="jump-row" aria-label="快速跳转">
-        <a class="jump-pill" href="#theater"><span class="pill-dot"></span>1080p 同步遥测视频剧场</a>
-        <a class="jump-pill" href="#diagnostics"><span class="pill-dot"></span>2×3 逐帧标注图与统计图表</a>
-        <a class="jump-pill" href="#pdf-card"><span class="pill-dot"></span>在线阅览 / 下载 10 页 PDF</a>
-        <a class="jump-pill" href="#code-card"><span class="pill-dot"></span>独立 Python 质检脚本</a>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btnOpenPdfReader" type="button">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3h4.5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5H2.5V3zM13.5 3H9a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5V3z"/></svg>
+              在线翻阅全部 10 页
+            </button>
+            <a class="btn btn-ink" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
+              下载原版 PDF (10.8 MiB)
+            </a>
+            <a class="btn btn-subtle" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
+              新标签打开 PDF
+            </a>
+          </div>
+
+          <div class="tool-strip" aria-label="独立 Python 质检脚本">
+            <div class="tool-strip-info">
+              <code>depthcore_hand_continuity_qa.py</code>
+              <span>纯 NumPy 零依赖 · 直接读取交付 NPZ</span>
+            </div>
+            <div class="tool-strip-actions">
+              <button class="btn btn-sm" id="btnOpenCodeModal" type="button">查看源码</button>
+              <button class="btn btn-sm" id="btnCopyCli" type="button">复制命令</button>
+              <a class="btn btn-sm btn-ink" href="./assets/depthcore_hand_continuity_qa.py" download="depthcore_hand_continuity_qa.py">下载 .py</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="pdf-paper-card" id="pdfCoverCard" type="button" aria-label="点击在线秒开翻阅 10 页技术报告">
+          <div class="pdf-paper-frame">
+            <img src="./assets/handbook-cover-preview.webp" alt="DepthCore 第一视角手部标注连续性质检标准报告第 1 页封面" loading="eager" decoding="async">
+          </div>
+          <div class="pdf-paper-foot">
+            <span>10 页 A4 · DC-QA-STD-2026</span>
+            <span class="open-hint">点击秒开翻阅 &rarr;</span>
+          </div>
+        </button>
       </div>
     </section>
 
-    <!-- Section 1: 1080p Synchronized MANO Video Theater -->
+    <!-- Section 2: Unified Native 1920x1200 (1080p + 120px HUD) MANO Video Theater -->
     <section class="section-block" id="theater">
       <div class="section-head">
         <div>
-          <p class="overline">01 / Native 1920×1080 Interactive Stage</p>
-          <h2>原分辨率 1080p 778 顶点 MANO 网格实景剧场</h2>
+          <h2>原分辨率 1080p 778 顶点 MANO 实景视频剧场</h2>
           <p class="section-desc">
-            直接基于原生 1920×1080 校正图像与 778 顶点 MANO 网格渲染（1920×1200 = 1080p 原画幅 + 120 px 内嵌遥测栏，离线播放同样自解释），下方交互波形实时同步到当前帧。支持 0.25× 慢放、单帧步进（方向键 ← / →）及点击波形任意跳转。
+            全部 4 条视频保留原生 1920×1080 校正画幅与 778 顶点 MANO 三角网格，并附带 120 px 底部遥测栏（总画幅 1920×1200，下载离线播放同样清晰自解释）。下方波形实时同步当前帧，支持点击跳转与单帧步进。
           </p>
         </div>
       </div>
 
       <div class="stage" id="videoStage">
-        <div class="case-tabs" role="tablist" aria-label="选择实景案例">
-          <button class="case-tab" role="tab" aria-selected="true" data-case="0" type="button">
-            <div class="case-tab-top"><span>Case 1</span><span class="case-dot ok" title="物理质检 PASS"></span></div>
-            <div class="case-tab-title">近距高频梳毛</div>
-            <div class="case-tab-meta">Z &approx; 0.24 m · 30 fps · PASS</div>
+        <div class="case-strip" role="tablist" aria-label="切换实景案例">
+          <button class="case-card-btn" role="tab" aria-selected="true" data-case="0" type="button">
+            <div class="case-mini-thumb"><img src="./media/videos/case1_pet_closeup_rapid_motion.webp" alt="" loading="lazy" decoding="async"></div>
+            <div class="case-card-text">
+              <div class="case-card-title">Case 1 · 近距高频梳毛</div>
+              <div class="case-card-meta" data-case-meta="0">30 fps · PASS</div>
+            </div>
           </button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="1" type="button">
-            <div class="case-tab-top"><span>Case 2</span><span class="case-dot ok" title="物理质检 PASS"></span></div>
-            <div class="case-tab-title">第一视角快速转头</div>
-            <div class="case-tab-meta">&Delta;&theta; 5.7&deg;–7.7&deg;/帧 · 30 fps · PASS</div>
+          <button class="case-card-btn" role="tab" aria-selected="false" data-case="1" type="button">
+            <div class="case-mini-thumb"><img src="./media/videos/case2_pet_head_rotation_coupling.webp" alt="" loading="lazy" decoding="async"></div>
+            <div class="case-card-text">
+              <div class="case-card-title">Case 2 · 第一视角转头</div>
+              <div class="case-card-meta" data-case-meta="1">30 fps · PASS</div>
+            </div>
           </button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="2" type="button">
-            <div class="case-tab-top"><span>Case 3</span><span class="case-dot ok" title="物理质检 PASS"></span></div>
-            <div class="case-tab-title">原生 15 fps 步长效应</div>
-            <div class="case-tab-meta">&Delta;t = 66.7 ms · 15 fps · PASS</div>
+          <button class="case-card-btn" role="tab" aria-selected="false" data-case="2" type="button">
+            <div class="case-mini-thumb"><img src="./media/videos/case3_15fps_cadence_artifact.webp" alt="" loading="lazy" decoding="async"></div>
+            <div class="case-card-text">
+              <div class="case-card-title">Case 3 · 原生 15 fps</div>
+              <div class="case-card-meta" data-case-meta="2">15 fps · PASS</div>
+            </div>
           </button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="3" type="button">
-            <div class="case-tab-top"><span>Case 4</span><span class="case-dot no" title="真实物理异常精准拦截"></span></div>
-            <div class="case-tab-title">偶发重遮挡 3 帧脉冲</div>
-            <div class="case-tab-meta">57.3 cm 跳变 · 精准拦截</div>
+          <button class="case-card-btn" role="tab" aria-selected="false" data-case="3" type="button">
+            <div class="case-mini-thumb"><img src="./media/videos/case4_pet_rare_occlusion_spike.webp" alt="" loading="lazy" decoding="async"></div>
+            <div class="case-card-text">
+              <div class="case-card-title">Case 4 · 偶发重遮挡脉冲</div>
+              <div class="case-card-meta" data-case-meta="3">30 fps · 精准拦截</div>
+            </div>
           </button>
         </div>
 
         <div class="stage-viewport">
-          <video id="stageVideo" playsinline preload="metadata" muted loop></video>
-          <img id="stagePoster" class="stage-poster" src="./media/videos/case1_pet_closeup_rapid_motion.jpg" alt="当前实景案例原分辨率预览">
+          <video id="stageVideo" playsinline preload="none" muted loop></video>
+          <img id="stagePoster" class="stage-poster" src="./media/videos/case1_pet_closeup_rapid_motion.webp" alt="实景案例原分辨率封面" loading="lazy" decoding="async">
+          <button class="stage-center-play" id="stageCenterPlay" type="button" aria-label="播放当前 1080p 视频">
+            <span class="play-ring">
+              <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13.2 8 4.5 2.8z"/></svg>
+            </span>
+          </button>
+          <div class="stage-buffering" id="stageBuffering" hidden>
+            <span class="spin-dot" aria-hidden="true"></span>
+            <span>正在加载 1920×1200 原画视频…</span>
+          </div>
           <div class="stage-hud-top">
             <div class="hud-chip">
               <span id="hudRes">1920×1200 (1080p 原画) · 30 fps</span>
@@ -113,7 +151,7 @@
               <span class="mesh-swatch"><i class="left"></i>左手</span>
               <span class="mesh-swatch"><i class="right"></i>右手</span>
             </div>
-            <div class="hud-chip" id="hudFrame">F 000 / 180 · 0.00 s</div>
+            <div class="hud-chip" id="hudFrame">F 000 / 179 · 0.00 s</div>
           </div>
         </div>
 
@@ -128,7 +166,7 @@
 
           <div class="controls-bar">
             <div class="ctrl-group">
-              <button class="ctrl-btn primary" id="btnPlayPause" type="button" aria-label="播放或暂停">
+              <button class="ctrl-btn primary" id="btnPlayPause" type="button">
                 <svg id="iconPlay" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg>
                 <svg id="iconPause" viewBox="0 0 16 16" fill="currentColor" hidden><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>
                 <span id="lblPlayPause">播放</span>
@@ -139,13 +177,13 @@
               <button class="ctrl-btn speed-btn" data-rate="0.25" type="button">0.25&times;</button>
               <button class="ctrl-btn speed-btn active" data-rate="0.5" type="button">0.5&times;</button>
               <button class="ctrl-btn speed-btn" data-rate="1" type="button">1&times;</button>
-              <button class="ctrl-btn" id="btnJumpBurst" type="button" title="跳转到核心诊断窗口">定位核心段</button>
+              <button class="ctrl-btn" id="btnJumpBurst" type="button">定位核心段</button>
             </div>
             <div class="ctrl-group">
               <button class="ctrl-btn" id="btnFullscreen" type="button">全屏</button>
-              <a class="ctrl-btn" id="btnDownloadCurrent" href="#" download>
+              <a class="ctrl-btn primary" id="btnDownloadCurrent" href="./media/videos/case1_pet_closeup_rapid_motion.mp4" download="case1_pet_closeup_rapid_motion.mp4">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-                <span id="lblDownloadCurrent">下载 1080p 原片</span>
+                <span id="lblDownloadCurrent">下载原分辨率 MP4</span>
               </a>
             </div>
           </div>
@@ -154,25 +192,25 @@
         <div class="telemetry-deck">
           <div class="telemetry-top">
             <div class="tele-box">
-              <div class="tele-label"><span>2D 步长（阈值 25 px）</span><span>&Delta;2D</span></div>
+              <div class="tele-label"><span>2D 步长（25 px）</span><span>&Delta;2D</span></div>
               <div class="tele-val" id="tele2d">0.0<span class="tele-unit">px/帧</span></div>
             </div>
             <div class="tele-box">
-              <div class="tele-label"><span>世界系 3D 位移（阈值 15 cm）</span><span>&Delta;3D<sub>w</sub></span></div>
+              <div class="tele-label"><span>世界系 3D（15 cm）</span><span>&Delta;3D<sub>w</sub></span></div>
               <div class="tele-val" id="tele3d">0.0<span class="tele-unit">cm/帧</span></div>
             </div>
             <div class="tele-box">
-              <div class="tele-label"><span>第一视角头部转角</span><span>&Delta;&theta;</span></div>
+              <div class="tele-label"><span>头部转角</span><span>&Delta;&theta;</span></div>
               <div class="tele-val" id="teleRot">0.00<span class="tele-unit">&deg;/帧</span></div>
             </div>
             <div class="tele-box">
-              <div class="tele-label"><span>手部相机深度</span><span>Z</span></div>
+              <div class="tele-label"><span>手部深度</span><span>Z</span></div>
               <div class="tele-val" id="teleZ">0.00<span class="tele-unit">m</span></div>
             </div>
             <div class="verdict-pair">
               <div class="verdict-pill is-ok" id="pillOld25">
                 <span>旧 25 px 规则</span>
-                <strong id="valOld25">正常</strong>
+                <strong id="valOld25">未触发</strong>
               </div>
               <div class="verdict-pill is-ok" id="pillQa">
                 <span>DepthCore 物理质检</span>
@@ -184,154 +222,123 @@
           <div class="waveform-panel">
             <div class="waveform-header">
               <div class="wave-legend">
-                <span><i class="wave-line c2d"></i>2D 像素步长 (px/帧)</span>
-                <span><i class="wave-line c3d"></i>世界系 3D 位移 (cm/帧)</span>
-                <span><i class="wave-line cgate"></i>虚线门槛：25 px / 15 cm</span>
+                <span><i class="wave-line c2d"></i>2D 步长 (px/帧)</span>
+                <span><i class="wave-line c3d"></i>世界系 3D (cm/帧)</span>
+                <span><i class="wave-line cgate"></i>虚线门槛 25 px / 15 cm</span>
               </div>
               <span>点击波形任意位置可逐帧定位</span>
             </div>
-            <canvas id="telemetryCanvas" aria-label="同步 2D 与世界系 3D 连续性波形图"></canvas>
+            <canvas id="telemetryCanvas" aria-label="同步 2D 与世界系 3D 连续性波形"></canvas>
           </div>
         </div>
 
         <div class="stage-caption">
-          <div><strong id="stageTitle">Case 1 · 近距高频梳毛</strong> — <span id="stageSubtitle">加载遥测数据中…</span></div>
-          <div class="badge badge-soft" id="stageClipBadge" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14);color:#D7D4CB;">—</div>
+          <strong id="stageTitle">案例 1：宠物洗护近距快速操作</strong> — <span id="stageSubtitle">点击播放按钮加载 1920×1200 原画幅流媒体。</span>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Annotated Strips + 300-DPI Figures + Booktabs Table -->
+    <!-- Section 3: Original-Resolution Annotated Strips + Full-Corpus Charts + Booktabs Table -->
     <section class="section-block" id="diagnostics">
       <div class="section-head">
         <div>
-          <p class="overline">02 / Annotated MANO Strips &amp; Full-Corpus Physics</p>
-          <h2>逐帧彩色标注诊断图与 214.10 h 全量统计</h2>
+          <h2>原分辨率标注图与全量量化对比</h2>
           <p class="section-desc">
-            所有图片均保留原始分辨率（2436×952 逐帧网格条带 / 3150 px 300-DPI 统计图表），点击任意图片可开启全屏高清灯箱与 1:1 原图放大核验。
+            全部图表与 2×3 网格条带保持原始像素分辨率（WebP 无缩放压缩），点击任意图片即可开启 1:1 原图高清灯箱。
           </p>
         </div>
-        <div class="filter-tabs" role="group" aria-label="筛选图集类别">
-          <button class="filter-tab" type="button" data-filter="all" aria-pressed="true">全部 (7)</button>
-          <button class="filter-tab" type="button" data-filter="strip" aria-pressed="false">MANO 逐帧核验 (4)</button>
-          <button class="filter-tab" type="button" data-filter="figure" aria-pressed="false">全量物理图表 (3)</button>
+        <div class="filter-tabs" role="group" aria-label="切换图集类别">
+          <button class="filter-tab" type="button" data-filter="strip" aria-pressed="true">逐帧 MANO 标注图 (4)</button>
+          <button class="filter-tab" type="button" data-filter="figure" aria-pressed="false">全量物理统计图 (3)</button>
         </div>
       </div>
 
       <div class="gallery-grid" id="galleryGrid">
-        <!-- 4 Annotated 2x3 MANO Strips -->
+        <!-- 4 Full-Res 2436x952 Annotated MANO Strips -->
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip1_closeup_rapid_s00113.png" data-title="案例 1：宠物洗护近距快速操作 778 顶点 MANO 逐帧核验（2436×952 原图）">
-            <img src="./media/visuals/strip1_closeup_rapid_s00113.png" alt="案例 1 近距快速操作 778 顶点 MANO 逐帧核验" loading="lazy">
-            <span class="zoom-hint">原图放大 2436×952</span>
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip1_closeup_rapid_s00113.webp" data-title="案例 1：宠物洗护近距快速操作 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+            <img src="./media/visuals/strip1_closeup_rapid_s00113.webp" alt="案例 1 近距快速操作 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-ok">Case 1 · 透视放大误报 · PASS</span>
-              <span class="badge badge-soft">2436×952</span>
-            </div>
+            <div class="gallery-quiet-meta">Case 1 · PASS · 2436×952 · 点击 1:1 放大</div>
             <h3>近距高频梳毛（Z &approx; 0.24 m）</h3>
-            <p>&Delta;2D 达 34–56 px/帧，世界系真实位移仅 1.9–2.6 cm/帧；778 顶点 MANO 网格连续 6 帧紧贴手掌与指尖轮廓。</p>
+            <p>&Delta;2D 达 34–56 px/帧，世界系真实移动仅 1.9–2.6 cm/帧；778 顶点网格连续 6 帧紧贴五指轮廓。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip2_head_turn_s00032.png" data-title="案例 2：头部转向光流耦合 778 顶点 MANO 逐帧核验（2436×952 原图）">
-            <img src="./media/visuals/strip2_head_turn_s00032.png" alt="案例 2 头部转向光流耦合 778 顶点 MANO 逐帧核验" loading="lazy">
-            <span class="zoom-hint">原图放大 2436×952</span>
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip2_head_turn_s00032.webp" data-title="案例 2：头部转向光流耦合 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+            <img src="./media/visuals/strip2_head_turn_s00032.webp" alt="案例 2 头部转向光流耦合 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-ok">Case 2 · 头转耦合误报 · PASS</span>
-              <span class="badge badge-soft">2436×952</span>
-            </div>
+            <div class="gallery-quiet-meta">Case 2 · PASS · 2436×952 · 点击 1:1 放大</div>
             <h3>第一视角快速转头（&Delta;&theta; = 5.7&deg;–7.7&deg;/帧）</h3>
-            <p>背景参照物与手部同步平行扫过画面引发 34–52 px/帧 2D 位移，世界系补偿后手部移动 &le; 4.2 cm/帧。</p>
+            <p>背景参照物与手部平行横扫 34–52 px/帧，世界系位姿解耦后手部真实移动 &le; 4.2 cm/帧。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip3_15fps_cadence_cape3cb.png" data-title="案例 3：原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验（2436×952 原图）">
-            <img src="./media/visuals/strip3_15fps_cadence_cape3cb.png" alt="案例 3 原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验" loading="lazy">
-            <span class="zoom-hint">原图放大 2436×952</span>
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip3_15fps_cadence_cape3cb.webp" data-title="案例 3：原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+            <img src="./media/visuals/strip3_15fps_cadence_cape3cb.webp" alt="案例 3 原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-ok">Case 3 · 帧率步长误报 · PASS</span>
-              <span class="badge badge-soft">2436×952</span>
-            </div>
+            <div class="gallery-quiet-meta">Case 3 · PASS · 2436×952 · 点击 1:1 放大</div>
             <h3>原生 15 fps 采样间隔（&Delta;t = 66.7 ms）</h3>
-            <p>2&times; 帧间隔使 2D 单步增至 45–68 px/帧；按帧率归一化后世界系位移 &le; 2.0 cm/帧，网格贴合稳定。</p>
+            <p>2&times; 帧间隔使 2D 单步增至 45–68 px/帧；按帧率归一化后世界系位移 &le; 2.0 cm/帧。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip4_true_spike_s00112.png" data-title="案例 4：强遮挡偶发 3 帧真实物理跳变对照（2436×952 原图）">
-            <img src="./media/visuals/strip4_true_spike_s00112.png" alt="案例 4 强遮挡偶发 3 帧真实物理跳变对照" loading="lazy">
-            <span class="zoom-hint">原图放大 2436×952</span>
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip4_true_spike_s00112.webp" data-title="案例 4：强遮挡偶发 3 帧真实物理跳变对照（2436×952 原分辨率）">
+            <img src="./media/visuals/strip4_true_spike_s00112.webp" alt="案例 4 强遮挡偶发 3 帧真实物理跳变对照" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-no">Case 4 · 真实遮挡脉冲 · 精准拦截</span>
-              <span class="badge badge-soft">2436×952</span>
-            </div>
-            <h3>强遮挡偶发 3 帧跳变与回弹（57.3 cm / 659 px）</h3>
-            <p>清晰展示第 3 帧起跳、第 4–5 帧驻留与第 6 帧 56.3 cm 回弹的完整脉冲形态，世界系与脉冲检测双层拦截。</p>
+            <div class="gallery-quiet-meta">Case 4 · FAIL 精准拦截 · 2436×952 · 点击 1:1 放大</div>
+            <h3>强遮挡偶发 3 帧跳变与回弹（57.3 cm）</h3>
+            <p>清晰呈现起跳、驻留与 56.3 cm 回弹脉冲，世界系三维速度与 1–5 帧脉冲检测双层精准拦截。</p>
           </div>
         </article>
 
-        <!-- 3 High-Res 300-DPI Charts -->
-        <article class="gallery-card" data-kind="figure">
-          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig1_pinhole_ego_physics.png" data-title="图 1：第一视角 25 px 规则物理失真机理（3150×1410 · 300 DPI）">
-            <img src="./media/figures/fig1_pinhole_ego_physics.png" alt="图 1 第一视角 25 px 规则物理失真机理" loading="lazy">
-            <span class="zoom-hint">原图放大 3150×1410</span>
+        <!-- 3 Full-Res 3150px 300-DPI Statistical Charts (initially hidden until tab switched) -->
+        <article class="gallery-card" data-kind="figure" hidden>
+          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig1_pinhole_ego_physics.webp" data-title="图 1：第一视角 25 px 规则物理失真机理（3150×1410 · 300 DPI）">
+            <img src="./media/figures/fig1_pinhole_ego_physics.webp" alt="图 1 第一视角 25 px 规则物理失真机理" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-clay">图 1 · 第一性原理</span>
-              <span class="badge badge-soft">3150×1410 · 300 DPI</span>
-            </div>
+            <div class="gallery-quiet-meta">图 1 · 3150×1410 · 300 DPI · 点击 1:1 放大</div>
             <h3>针孔透视放大、头转光流耦合与帧率失真机理</h3>
-            <p>定量给出 Z &in; [0.15, 0.80] m 处 25 px/帧对应的真实三维速度边界，以及头部转动角速度与 15/30 fps 的叠加放大效应。</p>
+            <p>定量给出 Z &in; [0.15, 0.80] m 处 25 px/帧对应的真实三维速度边界与头部转向叠加放大效应。</p>
           </div>
         </article>
 
-        <article class="gallery-card" data-kind="figure">
-          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig2_corpus_25px_vs_world3d.png" data-title="图 2：214.10 小时全量交付数据 25 px 报警物理构成与重投影自洽（3150×1635 · 300 DPI）">
-            <img src="./media/figures/fig2_corpus_25px_vs_world3d.png" alt="图 2 214.10 小时全量交付数据 25 px 报警物理构成" loading="lazy">
-            <span class="zoom-hint">原图放大 3150×1635</span>
+        <article class="gallery-card" data-kind="figure" hidden>
+          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig2_corpus_25px_vs_world3d.webp" data-title="图 2：214.10 小时全量交付数据 25 px 报警物理构成（3150×1635 · 300 DPI）">
+            <img src="./media/figures/fig2_corpus_25px_vs_world3d.webp" alt="图 2 214.10 小时全量交付数据 25 px 报警物理构成" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-clay">图 2 · 全量 4,426 万对</span>
-              <span class="badge badge-soft">3150×1635 · 300 DPI</span>
-            </div>
+            <div class="gallery-quiet-meta">图 2 · 3150×1635 · 300 DPI · 点击 1:1 放大</div>
             <h3>214.10 h 全量交付数据 25 px 告警物理构成</h3>
-            <p>对比双目全局、单目全局与宠物洗护专项：宠物 &gt;25 px 触发率 4.319% 低于双目均值 4.459%，97.96% 属真实物理运动。</p>
+            <p>宠物洗护 &gt;25 px 触发率 4.319% 低于双目均值 4.459%，97.96% 属世界系 &le; 10 cm/帧真实物理运动。</p>
           </div>
         </article>
 
-        <article class="gallery-card span-2" data-kind="figure">
-          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig3_case_studies_timeseries.png" data-title="图 3：三类典型场景同步 2D / 世界系 3D / 头转角时序对照（3150×2550 · 300 DPI）">
-            <img src="./media/figures/fig3_case_studies_timeseries.png" alt="图 3 三类典型场景同步 2D 3D 头转时序对照" loading="lazy">
-            <span class="zoom-hint">原图放大 3150×2550</span>
+        <article class="gallery-card span-2" data-kind="figure" hidden>
+          <button class="gallery-thumb light-bg" type="button" data-lightbox="./media/figures/fig3_case_studies_timeseries.webp" data-title="图 3：三类典型场景同步 2D / 世界系 3D / 头转角时序对照（3150×2550 · 300 DPI）">
+            <img src="./media/figures/fig3_case_studies_timeseries.webp" alt="图 3 三类典型场景同步 2D 3D 头转时序对照" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-meta">
-              <span class="badge badge-clay">图 3 · 同步时序对照</span>
-              <span class="badge badge-soft">3150×2550 · 300 DPI</span>
-            </div>
+            <div class="gallery-quiet-meta">图 3 · 3150×2550 · 300 DPI · 点击 1:1 放大</div>
             <h3>近距洗护、头部转向与偶发 3 帧真实跳变的同步时序分解</h3>
-            <p>同一时间轴上并列呈现 2D 步长（红虚线 25 px）、世界系 3D 位移（15 cm 门槛）与相机头部转角，阴影窗口与上方 2×3 MANO 逐帧条带一一对应。</p>
+            <p>同一时间轴并列呈现 2D 步长（25 px）、世界系 3D 位移（15 cm）与相机头部转角，阴影窗口与 2×3 逐帧条带一一对应。</p>
           </div>
         </article>
       </div>
 
-      <!-- Compact Booktabs Quantitative Table -->
+      <!-- Booktabs Quantitative Summary Table -->
       <div class="table-wrap">
         <div class="table-title">
           <h3>典型案例定量核验对照表</h3>
-          <span>经独立脚本 depthcore_hand_continuity_qa.py 在交付数据上实测验证</span>
+          <span>经 depthcore_hand_continuity_qa.py 在交付数据上实测验证</span>
         </div>
         <table class="booktabs">
           <thead>
@@ -398,126 +405,6 @@
         </p>
       </div>
     </section>
-
-    <!-- Section 3: Visual Download & Online Reader Hub -->
-    <section class="section-block" id="downloads">
-      <div class="section-head">
-        <div>
-          <p class="overline">03 / Visual Asset &amp; Tool Hub</p>
-          <h2>技术报告、质检工具与原分辨率视频下载中心</h2>
-          <p class="section-desc">
-            支持页内直接阅览完整 PDF 技术白皮书、在线审阅并复制独立 Python 质检脚本，以及一键下载全部 4 条原生 1920×1080 实景视频。
-          </p>
-        </div>
-      </div>
-
-      <div class="download-stack">
-        <!-- Card 1: PDF Cover Preview + Direct Online Reader + 10-Page TOC Drawer -->
-        <article class="pdf-card" id="pdf-card">
-          <div class="pdf-card-main">
-            <a class="pdf-cover-stage" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener" title="新标签在线阅读完整 PDF">
-              <img src="./assets/handbook-cover-preview.png" alt="DepthCore 第一视角手部标注连续性质检标准手册封面预览" loading="lazy">
-              <span class="pdf-cover-badge">10 页 A4 · 10.8 MiB</span>
-            </a>
-            <div class="pdf-info">
-              <span class="badge badge-clay">官方技术报告 · PDF</span>
-              <h3>DepthCore 第一视角手部标注连续性质检标准与全量核验报告</h3>
-              <p>
-                完整收录第一性原理数学推导、214.10 小时全量交付数据分场景统计、4 组 778 顶点 MANO 逐帧核验与五层物理质检验收标准，可直接作为双方数据验收技术依据。
-              </p>
-              <ul class="pdf-highlights">
-                <li>针孔透视 / 头转耦合 / 15 fps 闭式推导</li>
-                <li>880 条完整视频、4,426 万对全量审计</li>
-                <li>4 组彩色标注 778 顶点 MANO 逐帧实证</li>
-                <li>五层物理质检规范与附录 A 参考实现</li>
-              </ul>
-              <div class="pdf-actions">
-                <a class="btn btn-primary" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/></svg>
-                  在线阅读完整 PDF
-                </a>
-                <a class="btn btn-ink" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-                  下载完整 PDF（10.8 MiB）
-                </a>
-                <button class="btn" id="btnToggleToc" type="button" aria-expanded="false">
-                  <span id="lblToggleToc">10 页章节目录速览</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="pdf-toc-drawer" id="pdfTocDrawer" hidden>
-            <div class="pdf-toc-head">
-              <strong>报告 10 页章节结构速览（A4 排版 · 300 DPI）</strong>
-              <button class="btn" id="btnCloseToc" type="button" style="padding:5px 12px;font-size:12.5px;">收起目录</button>
-            </div>
-            <ol class="pdf-toc-grid">
-              <li><span class="toc-pg">P1</span><div><strong>封面与核心结论总览</strong><span>214.10 h 全量审计 KPI、核心结论与第 1.1 节针孔透视放大方程引入</span></div></li>
-              <li><span class="toc-pg">P2</span><div><strong>第 1 章：25 px 规则物理失真机理</strong><span>针孔透视放大、头部转动光流耦合与 15 fps 步长效应定量推导（图 1）</span></div></li>
-              <li><span class="toc-pg">P3</span><div><strong>第 2 章：214.10 h 全量定量审计（上）</strong><span>880 条完整视频 / 4,426 万对双目、单目及宠物洗护专项物理构成（图 2）</span></div></li>
-              <li><span class="toc-pg">P4</span><div><strong>第 2 章：全量定量审计（下）</strong><span>9 类脱敏场景分项统计对照表与 0.000% 2D/3D 重投影自洽核验</span></div></li>
-              <li><span class="toc-pg">P5</span><div><strong>第 3 章：同步时序对照（图 3）</strong><span>近距洗护、头部转向与偶发强遮挡 3 帧跳变的 2D / 3D / 头转三轴同步波形</span></div></li>
-              <li><span class="toc-pg">P6</span><div><strong>第 3 章：典型案例表与 Case 1 实证</strong><span>5 组独立脚本实测对照表（表 4）与 Case 1 近距梳毛 2×3 MANO 逐帧核验</span></div></li>
-              <li><span class="toc-pg">P7</span><div><strong>第 3 章：Case 2 与 Case 3 逐帧核验</strong><span>头部转向光流耦合（Δθ 5.7°–7.7°/帧）与原生 15 fps 步长 2×3 MANO 实证</span></div></li>
-              <li><span class="toc-pg">P8</span><div><strong>第 3 章：Case 4 真实跳变对照与第 4 章引入</strong><span>强遮挡 3 帧 57.3 cm 跳变回弹拦截实证与五层物理质检框架概述</span></div></li>
-              <li><span class="toc-pg">P9</span><div><strong>第 4 章：DepthCore 手部连续性质检标准</strong><span>五层物理指标定义、场景自适应 Pass/Warn/Fail 验收阈值与交付落地建议</span></div></li>
-              <li><span class="toc-pg">P10</span><div><strong>附录 A：独立 Python 核验参考实现</strong><span>单页完整核心代码，直接读取交付 hand_camera.npz 与 camera_pose.npz 复现</span></div></li>
-            </ol>
-          </div>
-        </article>
-
-        <!-- Card 2: Standalone Python Tool -->
-        <article class="code-card" id="code-card">
-          <div class="code-card-head">
-            <div>
-              <span class="badge badge-soft">独立核验工具 · Python 3.9+ / NumPy</span>
-              <h3>depthcore_hand_continuity_qa.py</h3>
-              <p>
-                零额外框架依赖，直接读取交付目录中的 <code>hand_camera.npz</code> 与 <code>camera_pose.npz</code>，输出五层物理连续性指标与 <code>PASS / WARN / FAIL</code> JSON 结论。
-              </p>
-            </div>
-            <div class="ctrl-group">
-              <a class="btn btn-primary" href="./assets/depthcore_hand_continuity_qa.py" download="depthcore_hand_continuity_qa.py">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-                下载 .py 脚本（10.0 KiB）
-              </a>
-            </div>
-          </div>
-
-          <div class="cli-box">
-            <code id="cliCommand"><span class="cli-prompt">$</span>python depthcore_hand_continuity_qa.py --hand hand_camera.npz --pose camera_pose.npz --profile high_motion_closeup</code>
-            <button class="ctrl-btn" id="btnCopyCli" type="button">一键复制命令</button>
-          </div>
-
-          <div class="code-preview-wrap">
-            <div class="code-preview-bar">
-              <span>assets/depthcore_hand_continuity_qa.py · 252 lines</span>
-              <div class="ctrl-group">
-                <button class="ctrl-btn" id="btnCopyCode" type="button">复制源码</button>
-                <button class="ctrl-btn" id="btnExpandCode" type="button">展开全部代码</button>
-              </div>
-            </div>
-            <pre class="code-viewer" id="codeViewer"><code>正在加载源码预览…</code></pre>
-          </div>
-        </article>
-
-        <!-- Card 3: 2x2 Native 1080p Video Download Matrix -->
-        <article class="video-matrix-card" id="video-downloads">
-          <div class="video-matrix-head">
-            <div>
-              <span class="badge badge-clay">原生全高清实拍 · H.264 yuv420p</span>
-              <h3>原分辨率 1920×1080 实景视频下载矩阵</h3>
-              <p>全部 4 条展示视频均保留原生 1920×1080 校正画幅与 778 顶点 MANO 网格，并在底部附带 120 px 遥测信息栏（总画幅 1920×1200），离线播放同样一目了然。</p>
-            </div>
-          </div>
-
-          <div class="video-grid" id="videoDownloadGrid">
-            <!-- Populated cleanly from data/telemetry.json with static fallback -->
-          </div>
-        </article>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -530,11 +417,48 @@
     </div>
   </footer>
 
-  <!-- Full-Resolution Image Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="原图高清预览" hidden>
-    <div class="lightbox-bar">
-      <div class="lightbox-title" id="lbTitle">原图预览</div>
-      <div class="lightbox-actions">
+  <!-- Instant 10-Page WebP PDF Reader Modal (Lazy-loaded ONLY when opened!) -->
+  <div class="modal-overlay" id="pdfModal" role="dialog" aria-modal="true" aria-label="10 页技术报告秒开阅览器" hidden>
+    <div class="modal-bar">
+      <div class="modal-title" id="pdfModalTitle">DepthCore 第一视角手部标注连续性质检标准报告 · 第 1 / 10 页</div>
+      <div class="modal-actions">
+        <button class="ctrl-btn" id="pdfPrev" type="button">&larr; 上一页</button>
+        <button class="ctrl-btn" id="pdfNext" type="button">下一页 &rarr;</button>
+        <button class="ctrl-btn" id="pdfModeToggle" type="button">全部 10 页连续滚动</button>
+        <a class="ctrl-btn primary" href="./assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" download="DepthCore_EgoHand_Continuity_QA_Handbook.pdf">下载原版 PDF</a>
+        <button class="ctrl-btn" id="pdfClose" type="button">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="pdf-page-strip" id="pdfPageStrip" aria-label="页码快捷跳转"></div>
+    <div class="pdf-reader-stage" id="pdfReaderStage"></div>
+  </div>
+
+  <!-- Python Source Viewer Modal -->
+  <div class="modal-overlay" id="codeModal" role="dialog" aria-modal="true" aria-label="独立 Python 质检脚本源码" hidden>
+    <div class="modal-bar">
+      <div class="modal-title">depthcore_hand_continuity_qa.py · 252 lines · 纯 NumPy 零依赖</div>
+      <div class="modal-actions">
+        <button class="ctrl-btn" id="btnCopyCodeModal" type="button">复制全部源码</button>
+        <a class="ctrl-btn primary" href="./assets/depthcore_hand_continuity_qa.py" download="depthcore_hand_continuity_qa.py">下载 .py 脚本</a>
+        <button class="ctrl-btn" id="codeClose" type="button">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="code-modal-body" id="codeModalBackdrop">
+      <div class="code-modal-card">
+        <div class="cli-banner">
+          <code><span class="cli-prompt">$</span>python depthcore_hand_continuity_qa.py --hand hand_camera.npz --pose camera_pose.npz --profile high_motion_closeup</code>
+          <button class="ctrl-btn" id="btnCopyCliModal" type="button">复制命令</button>
+        </div>
+        <pre class="code-viewer" id="codeViewer"><code>点击查看源码时按需加载…</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Resolution 1:1 Image Lightbox -->
+  <div class="modal-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="原分辨率高清灯箱" hidden>
+    <div class="modal-bar">
+      <div class="modal-title" id="lbTitle">原图预览</div>
+      <div class="modal-actions">
         <button class="ctrl-btn" id="lbPrev" type="button">&larr; 上一张</button>
         <button class="ctrl-btn" id="lbNext" type="button">下一张 &rarr;</button>
         <button class="ctrl-btn" id="lbZoom" type="button">1:1 原图尺寸</button>
@@ -543,7 +467,7 @@
       </div>
     </div>
     <div class="lightbox-stage" id="lbStage">
-      <img id="lbImg" src="" alt="原图放大视图">
+      <img id="lbImg" src="" alt="原分辨率放大视图">
     </div>
   </div>
 

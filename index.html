@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DepthCore Annotation · 第一视角 3D 标注质量标准与可视化展示</title>
   <meta name="description" content="DepthCore 第一视角 3D 标注质量标准、物理诊断实证与原分辨率 778 顶点 MANO 可视化展示平台。">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared/styles/base.css">
 </head>
 <body>
@@ -16,39 +13,38 @@
       <a class="brand-link" href="./">
         <img class="brand-logo" src="./shared/brand/depthcore-logo.svg" alt="DepthCore">
         <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-sub">Annotation Quality &amp; Visual Diagnostics</span>
+        <span class="brand-sub">第一视角 3D 标注质量标准与可视化</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="./waterlane/">水巷专项</a>
-        <a href="./waterlane/#downloads" class="nav-cta">下载与工具</a>
+        <a href="./waterlane/assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" class="nav-cta" download>下载 PDF</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="landing-hero">
-      <p class="overline">DepthCore Annotation Standards &amp; Visual Showcases</p>
-      <h1 class="serif-title">第一视角 3D 标注质量标准、实景诊断与工具中心</h1>
+      <h1 class="serif-title">第一视角 3D 标注质量标准与实景诊断</h1>
       <p class="landing-lead">
-        面向具身智能与第一视角多模态数据交付，提供全量可复现的物理质检规范、原生全高清 778 顶点 MANO 网格实景对照，以及开箱即用的独立 Python 核验工具。
+        面向具身智能多模态数据交付，提供全量可复现的物理质检规范、原生全高清 778 顶点 MANO 网格实景对照，以及独立 Python 核验脚本。
       </p>
     </section>
 
     <section class="portal-grid" aria-label="专题列表">
       <article class="portal-card">
         <a class="portal-visual" href="./waterlane/" aria-label="进入水巷专项可视化主页">
-          <img src="./waterlane/media/visuals/strip1_closeup_rapid_s00113.png" alt="第一视角近距快速操作 778 顶点 MANO 逐帧核验预览" loading="eager">
+          <img src="./waterlane/media/visuals/strip1_closeup_rapid_s00113.webp" alt="第一视角近距快速操作 778 顶点 MANO 逐帧核验预览" loading="eager" decoding="async">
           <div class="portal-visual-caption">
-            <span>778-VERTEX MANO · 1920×1080 NATIVE SHOWCASE</span>
-            <span>214.10 H · 4,426 万对</span>
+            <span>778-VERTEX MANO · 1920×1080 原画幅</span>
+            <span>214.10 h · 4,426 万对</span>
           </div>
         </a>
         <div class="portal-body">
           <div>
-            <span class="badge badge-clay">专题报告 · 2026-12-11</span>
-            <h2>水巷科技：第一视角手部标注时间连续性物理验证与质检标准</h2>
+            <div class="portal-meta">水巷科技专项 · 2026-12-11</div>
+            <h2>第一视角手部标注连续性 · 物理分析与质检标准</h2>
             <p>
-              基于 214.10 小时全量交付数据（880 条完整视频、1,278 个片段）的实测审计，系统拆解 2D 25 px 阈值的针孔透视、头转耦合与帧率失真机理，提供 4 组原分辨率 1080p MANO 网格同步遥测剧场、完整技术报告 PDF 及独立 Python 核验工具。
+              基于 214.10 小时交付数据（880 条完整视频、1,278 个片段）全量审计，提供 10 页官方技术报告 PDF（支持页内秒开翻阅）、独立 Python 质检脚本及 4 组原分辨率 1080p MANO 网格同步遥测视频。
             </p>
           </div>
           <div class="portal-metrics">
@@ -61,17 +57,17 @@
               <span>宠物告警属真实运动</span>
             </div>
             <div class="portal-metric">
-              <strong>1920×1080</strong>
-              <span>原分辨率 MANO 实拍</span>
+              <strong>10 页 PDF</strong>
+              <span>附独立 Python 核验脚本</span>
             </div>
           </div>
           <div class="portal-actions">
             <a class="btn btn-primary" href="./waterlane/">
-              进入专题可视化主页
+              进入水巷专项主页
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5"/></svg>
             </a>
-            <a class="btn" href="./waterlane/assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
-              直接阅览 PDF
+            <a class="btn btn-subtle" href="./waterlane/assets/DepthCore_EgoHand_Continuity_QA_Handbook.pdf" target="_blank" rel="noopener">
+              新标签打开 PDF
             </a>
           </div>
         </div>
