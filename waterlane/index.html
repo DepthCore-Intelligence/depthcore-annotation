@@ -128,13 +128,13 @@
       </div>
     </section>
 
-    <!-- Section 2: Unified Native 1920x1200 (1080p + 120px HUD) MANO Video Theater -->
-    <section class="section-block" id="theater">
-      <div class="section-head">
+    <!-- Section 2: One-Screen 2-Column Native 1920x1200 MANO Video Theater -->
+    <section class="section-block theater-section" id="theater">
+      <div class="section-head theater-head">
         <div>
-          <h2>原分辨率 1080p 778 顶点 MANO 实景视频剧场</h2>
+          <h2>1080p 原分辨率实景核验：25 px 规则误检实例与对照</h2>
           <p class="section-desc">
-            全部 4 条视频保留原生 1920×1080 校正画幅与 778 顶点 MANO 三角网格，并附带 120 px 底部遥测栏（总画幅 1920×1200，下载离线播放同样清晰自解释）。下方波形实时同步当前帧，支持点击跳转与单帧步进。
+            保留原生 1920×1080 校正画幅与 778 顶点 MANO 网格，右侧实时同步当前帧 2D 误判与世界系 3D 物理真值。
           </p>
         </div>
       </div>
@@ -142,137 +142,135 @@
       <div class="stage" id="videoStage">
         <div class="case-strip" role="tablist" aria-label="切换实景案例">
           <button class="case-card-btn" role="tab" aria-selected="true" data-case="0" type="button">
-            <div class="case-mini-thumb"><img src="./media/videos/case1_pet_closeup_rapid_motion.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="case-card-text">
-              <div class="case-card-title">Case 1 · 近距高频梳毛</div>
-              <div class="case-card-meta" data-case-meta="0">30fps · PASS · 4.2M</div>
+            <div class="case-card-title">Case 1 · 近距高频梳毛</div>
+            <div class="case-card-meta">
+              <span class="tab-bad">25 px 误检率 19.89%</span><span class="tab-dot">·</span><span class="tab-ok">真实异常 0.00%</span>
             </div>
           </button>
           <button class="case-card-btn" role="tab" aria-selected="false" data-case="1" type="button">
-            <div class="case-mini-thumb"><img src="./media/videos/case2_pet_head_rotation_coupling.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="case-card-text">
-              <div class="case-card-title">Case 2 · 第一视角转头</div>
-              <div class="case-card-meta" data-case-meta="1">30fps · PASS · 3.8M</div>
+            <div class="case-card-title">Case 2 · 第一视角转头</div>
+            <div class="case-card-meta">
+              <span class="tab-amber">转头致 43.2% 误检</span><span class="tab-dot">·</span><span class="tab-ok">真实异常 0.02%</span>
             </div>
           </button>
           <button class="case-card-btn" role="tab" aria-selected="false" data-case="2" type="button">
-            <div class="case-mini-thumb"><img src="./media/videos/case3_15fps_cadence_artifact.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="case-card-text">
-              <div class="case-card-title">Case 3 · 原生 15 fps</div>
-              <div class="case-card-meta" data-case-meta="2">15fps · PASS · 4.4M</div>
+            <div class="case-card-title">Case 3 · 原生 15 fps</div>
+            <div class="case-card-meta">
+              <span class="tab-bad">25 px 误检率 22.77%</span><span class="tab-dot">·</span><span class="tab-ok">真实异常 0.00%</span>
             </div>
           </button>
           <button class="case-card-btn" role="tab" aria-selected="false" data-case="3" type="button">
-            <div class="case-mini-thumb"><img src="./media/videos/case4_pet_rare_occlusion_spike.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="case-card-text">
-              <div class="case-card-title">Case 4 · 偶发重遮挡</div>
-              <div class="case-card-meta" data-case-meta="3">30fps · 拦截 · 4.1M</div>
+            <div class="case-card-title">Case 4 · 排序倒挂对照</div>
+            <div class="case-card-meta">
+              <span class="tab-brick">真异常旧规则仅 9.53%</span><span class="tab-dot">·</span><span class="tab-clay">物理质检精准拦截</span>
             </div>
           </button>
         </div>
 
-        <div class="stage-viewport">
-          <video id="stageVideo" playsinline preload="none" muted loop></video>
-          <img id="stagePoster" class="stage-poster" src="./media/videos/case1_pet_closeup_rapid_motion.webp" alt="实景案例原分辨率封面" loading="lazy" decoding="async">
-          <button class="stage-center-play" id="stageCenterPlay" type="button" aria-label="播放当前 1080p 视频">
-            <span class="play-ring">
-              <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13.2 8 4.5 2.8z"/></svg>
-            </span>
-          </button>
-          <div class="stage-buffering" id="stageBuffering" hidden>
-            <span class="spin-dot" aria-hidden="true"></span>
-            <span>正在加载 1920×1200 原画视频…</span>
-          </div>
-          <div class="stage-hud-top">
-            <div class="hud-chip">
-              <span id="hudRes">1920×1200 (1080p 原画) · 30 fps</span>
-              <span>·</span>
-              <span class="mesh-swatch"><i class="left"></i>左手</span>
-              <span class="mesh-swatch"><i class="right"></i>右手</span>
-            </div>
-            <div class="hud-chip" id="hudFrame">F 000 / 179 · 0.00 s</div>
-          </div>
-        </div>
-
-        <div class="stage-controls">
-          <div class="scrubber-row">
-            <div class="scrubber-wrap">
-              <div class="scrubber-highlight" id="scrubberHighlight" hidden></div>
-              <input id="stageScrubber" type="range" min="0" max="179" step="1" value="0" aria-label="逐帧进度条">
-            </div>
-            <div class="time-readout" id="timeReadout">0.00 s / 6.00 s</div>
-          </div>
-
-          <div class="controls-bar">
-            <div class="ctrl-group">
-              <button class="ctrl-btn primary" id="btnPlayPause" type="button">
-                <svg id="iconPlay" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg>
-                <svg id="iconPause" viewBox="0 0 16 16" fill="currentColor" hidden><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>
-                <span id="lblPlayPause">播放</span>
+        <div class="stage-body">
+          <!-- Left Column: Native 16:10 (1920x1200) Viewport + Single-Row Controls -->
+          <div class="stage-main">
+            <div class="stage-viewport">
+              <video id="stageVideo" playsinline preload="none" muted loop></video>
+              <img id="stagePoster" class="stage-poster" src="./media/videos/case1_pet_closeup_rapid_motion.webp" alt="实景案例原分辨率封面" loading="lazy" decoding="async">
+              <button class="stage-center-play" id="stageCenterPlay" type="button" aria-label="播放当前 1080p 视频">
+                <span class="play-ring">
+                  <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13.2 8 4.5 2.8z"/></svg>
+                </span>
               </button>
-              <button class="ctrl-btn" id="btnStepPrev" type="button" title="上一帧 (←)">&larr; 上一帧</button>
-              <button class="ctrl-btn" id="btnStepNext" type="button" title="下一帧 (→)">下一帧 &rarr;</button>
-              <span class="ctrl-sep" aria-hidden="true"></span>
-              <button class="ctrl-btn speed-btn" data-rate="0.25" type="button">0.25&times;</button>
-              <button class="ctrl-btn speed-btn active" data-rate="0.5" type="button">0.5&times;</button>
-              <button class="ctrl-btn speed-btn" data-rate="1" type="button">1&times;</button>
-              <button class="ctrl-btn" id="btnJumpBurst" type="button">定位核心段</button>
-            </div>
-            <div class="ctrl-group">
-              <button class="ctrl-btn" id="btnFullscreen" type="button">全屏</button>
-              <a class="ctrl-btn primary" id="btnDownloadCurrent" href="./media/videos/case1_pet_closeup_rapid_motion.mp4" download="case1_pet_closeup_rapid_motion.mp4">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
-                <span id="lblDownloadCurrent">下载原分辨率 MP4</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="telemetry-deck">
-          <div class="telemetry-top">
-            <div class="tele-box">
-              <div class="tele-label"><span>2D 步长（25 px）</span><span>&Delta;2D</span></div>
-              <div class="tele-val" id="tele2d">0.0<span class="tele-unit">px/帧</span></div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-label"><span>世界系 3D（15 cm）</span><span>&Delta;3D<sub>w</sub></span></div>
-              <div class="tele-val" id="tele3d">0.0<span class="tele-unit">cm/帧</span></div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-label"><span>头部转角</span><span>&Delta;&theta;</span></div>
-              <div class="tele-val" id="teleRot">0.00<span class="tele-unit">&deg;/帧</span></div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-label"><span>手部深度</span><span>Z</span></div>
-              <div class="tele-val" id="teleZ">0.00<span class="tele-unit">m</span></div>
-            </div>
-            <div class="verdict-pair">
-              <div class="verdict-pill is-ok" id="pillOld25">
-                <span>旧 25 px 规则</span>
-                <strong id="valOld25">未触发</strong>
+              <div class="stage-buffering" id="stageBuffering" hidden>
+                <span class="spin-dot" aria-hidden="true"></span>
+                <span>正在加载 1920×1200 原画视频…</span>
               </div>
-              <div class="verdict-pill is-ok" id="pillQa">
-                <span>DepthCore 物理质检</span>
-                <strong id="valQa">正常通过</strong>
+            </div>
+
+            <div class="stage-controls">
+              <div class="scrubber-row">
+                <div class="scrubber-wrap">
+                  <div class="scrubber-highlight" id="scrubberHighlight" hidden></div>
+                  <input id="stageScrubber" type="range" min="0" max="179" step="1" value="0" aria-label="逐帧进度条">
+                </div>
+                <div class="time-readout" id="timeReadout">0.00 s / 6.00 s</div>
+              </div>
+
+              <div class="controls-bar">
+                <div class="ctrl-group">
+                  <button class="ctrl-btn primary" id="btnPlayPause" type="button">
+                    <svg id="iconPlay" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg>
+                    <svg id="iconPause" viewBox="0 0 16 16" fill="currentColor" hidden><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>
+                    <span id="lblPlayPause">播放</span>
+                  </button>
+                  <button class="ctrl-btn ctrl-icon" id="btnStepPrev" type="button" title="上一帧 (←)" aria-label="上一帧">&larr;</button>
+                  <button class="ctrl-btn ctrl-icon" id="btnStepNext" type="button" title="下一帧 (→)" aria-label="下一帧">&rarr;</button>
+                  <span class="ctrl-sep" aria-hidden="true"></span>
+                  <button class="ctrl-btn speed-btn" data-rate="0.25" type="button">0.25&times;</button>
+                  <button class="ctrl-btn speed-btn active" data-rate="0.5" type="button">0.5&times;</button>
+                  <button class="ctrl-btn speed-btn" data-rate="1" type="button">1&times;</button>
+                  <button class="ctrl-btn" id="btnJumpBurst" type="button">核心段</button>
+                </div>
+                <div class="ctrl-group">
+                  <button class="ctrl-btn" id="btnFullscreen" type="button">全屏 1080p</button>
+                  <a class="ctrl-btn primary" id="btnDownloadCurrent" href="./media/videos/case1_pet_closeup_rapid_motion.mp4" download="case1_pet_closeup_rapid_motion.mp4">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
+                    <span id="lblDownloadCurrent">下载原片</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="waveform-panel">
-            <div class="waveform-header">
-              <div class="wave-legend">
-                <span><i class="wave-line c2d"></i>2D 步长 (px/帧)</span>
-                <span><i class="wave-line c3d"></i>世界系 3D (cm/帧)</span>
-                <span><i class="wave-line cgate"></i>虚线门槛 25 px / 15 cm</span>
-              </div>
-              <span>点击波形任意位置可逐帧定位</span>
+          <!-- Right Column: Live Diagnostic Sidebar -->
+          <aside class="stage-sidebar" aria-label="同步物理诊断与误检分析">
+            <div class="verdict-hero accent-coral" id="verdictHero">
+              <div class="verdict-kicker" id="verdictKicker">25 px 规则误检实例 · 1920×1200 · 30 fps</div>
+              <h3 class="verdict-headline" id="verdictHeadline">25 px 规则误检率高达 19.89%</h3>
+              <p class="verdict-desc" id="verdictDesc">
+                典型误检样例：相邻帧手部识别准确贴合，因近距操作（Z &approx; 0.24 m）真实 2D 运动高达 <strong>56.0 px/帧</strong>，被固定 25 px 规则误判为失败。
+              </p>
             </div>
-            <canvas id="telemetryCanvas" aria-label="同步 2D 与世界系 3D 连续性波形"></canvas>
-          </div>
-        </div>
 
-        <div class="stage-caption">
-          <strong id="stageTitle">案例 1：宠物洗护近距快速操作</strong> — <span id="stageSubtitle">点击播放按钮加载 1920×1200 原画幅流媒体。</span>
+            <div class="live-grid">
+              <div class="live-tile" id="tile2d">
+                <div class="live-tile-top">
+                  <span>当前 2D 步长</span>
+                  <span class="live-badge" id="valOld25">未触发</span>
+                </div>
+                <div class="live-num" id="tele2d">0.0<span class="tele-unit">px/帧</span></div>
+              </div>
+              <div class="live-tile is-ok" id="tile3d">
+                <div class="live-tile-top">
+                  <span>真实 3D 位移</span>
+                  <span class="live-badge" id="valQa">识别准确 · PASS</span>
+                </div>
+                <div class="live-num safe" id="tele3d">0.00<span class="tele-unit">cm/帧</span></div>
+              </div>
+              <div class="live-tile is-sub">
+                <div class="live-tile-top">
+                  <span>头部转角</span>
+                  <span class="live-mono">&Delta;&theta;</span>
+                </div>
+                <div class="live-num sub" id="teleRot">0.00<span class="tele-unit">&deg;/帧</span></div>
+              </div>
+              <div class="live-tile is-sub">
+                <div class="live-tile-top">
+                  <span>手距镜头</span>
+                  <span class="live-mono">Z</span>
+                </div>
+                <div class="live-num sub" id="teleZ">0.24<span class="tele-unit">m</span></div>
+              </div>
+            </div>
+
+            <div class="waveform-panel">
+              <div class="waveform-header">
+                <div class="wave-legend">
+                  <span><i class="wave-line c2d"></i>2D (25 px)</span>
+                  <span><i class="wave-line c3d"></i>3D (15 cm)</span>
+                </div>
+                <span class="wave-frame" id="hudFrame">F 000 / 179</span>
+              </div>
+              <canvas id="telemetryCanvas" aria-label="同步 2D 与世界系 3D 连续性波形"></canvas>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -293,48 +291,48 @@
       </div>
 
       <div class="gallery-grid" id="galleryGrid">
-        <!-- 4 Full-Res 2436x952 Annotated MANO Strips -->
+        <!-- 4 Full-Res Annotated MANO Strips -->
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip1_closeup_rapid_s00113.webp" data-title="案例 1：宠物洗护近距快速操作 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip1_closeup_rapid_s00113.webp" data-title="Case 1｜25 px 误检率 19.89%：相邻帧识别准确，2D 达 56 px 被误判">
             <img src="./media/visuals/strip1_closeup_rapid_s00113.webp" alt="案例 1 近距快速操作 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-quiet-meta">Case 1 · PASS · 2436×952 · 点击 1:1 放大</div>
-            <h3>近距高频梳毛（Z &approx; 0.24 m）</h3>
-            <p>&Delta;2D 达 34–56 px/帧，世界系真实移动仅 1.9–2.6 cm/帧；778 顶点网格连续 6 帧紧贴五指轮廓。</p>
+            <div class="gallery-quiet-meta">Case 1 · 25 px 误检率 19.89% · 物理质检 PASS · 点击 1:1 放大</div>
+            <h3>Case 1｜25 px 误检率 19.89%：相邻帧识别准确，2D 达 56 px 被误判</h3>
+            <p>近距梳毛（Z &approx; 0.24 m）正常动作 2D 跨步 34–56 px/帧，世界系真实移动仅 1.9–2.6 cm/帧；778 顶点网格连续 6 帧紧贴五指轮廓。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip2_head_turn_s00032.webp" data-title="案例 2：头部转向光流耦合 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip2_head_turn_s00032.webp" data-title="Case 2｜转头致 43.2% 误检：静止背景同移 50 px">
             <img src="./media/visuals/strip2_head_turn_s00032.webp" alt="案例 2 头部转向光流耦合 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-quiet-meta">Case 2 · PASS · 2436×952 · 点击 1:1 放大</div>
-            <h3>第一视角快速转头（&Delta;&theta; = 5.7&deg;–7.7&deg;/帧）</h3>
-            <p>背景参照物与手部平行横扫 34–52 px/帧，世界系位姿解耦后手部真实移动 &le; 4.2 cm/帧。</p>
+            <div class="gallery-quiet-meta">Case 2 · 转头致 43.2% 误检 · 物理质检 PASS · 点击 1:1 放大</div>
+            <h3>Case 2｜转头致 43.2% 误检：静止背景同移 50 px</h3>
+            <p>温和转头（&Delta;&theta; = 5.7&deg;–7.7&deg;/帧）带动静止黄瓶与手部同步横移 34–52 px/帧，世界系位姿解耦后手部真实移动 &le; 4.2 cm/帧。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip3_15fps_cadence_cape3cb.webp" data-title="案例 3：原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验（2436×952 原分辨率）">
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip3_15fps_cadence_cape3cb.webp" data-title="Case 3｜15 fps 误检率 22.77%：双倍步长达 68 px">
             <img src="./media/visuals/strip3_15fps_cadence_cape3cb.webp" alt="案例 3 原生 15 fps 帧率步长效应 778 顶点 MANO 逐帧核验" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-quiet-meta">Case 3 · PASS · 2436×952 · 点击 1:1 放大</div>
-            <h3>原生 15 fps 采样间隔（&Delta;t = 66.7 ms）</h3>
-            <p>2&times; 帧间隔使 2D 单步增至 45–68 px/帧；按帧率归一化后世界系位移 &le; 2.0 cm/帧。</p>
+            <div class="gallery-quiet-meta">Case 3 · 25 px 误检率 22.77% · 物理质检 PASS · 点击 1:1 放大</div>
+            <h3>Case 3｜15 fps 误检率 22.77%：双倍步长达 68 px</h3>
+            <p>原生 15 fps 帧间隔翻倍（&Delta;t = 66.7 ms）使 2D 单步增至 45–68 px/帧；按帧率归一化后世界系位移 &le; 2.0 cm/帧。</p>
           </div>
         </article>
 
         <article class="gallery-card" data-kind="strip">
-          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip4_true_spike_s00112.webp" data-title="案例 4：强遮挡偶发 3 帧真实物理跳变对照（2436×952 原分辨率）">
+          <button class="gallery-thumb" type="button" data-lightbox="./media/visuals/strip4_true_spike_s00112.webp" data-title="Case 4｜排序倒挂反证：真异常仅报 9.53%，物理质检精准拦截">
             <img src="./media/visuals/strip4_true_spike_s00112.webp" alt="案例 4 强遮挡偶发 3 帧真实物理跳变对照" loading="lazy" decoding="async">
           </button>
           <div class="gallery-body">
-            <div class="gallery-quiet-meta">Case 4 · FAIL 精准拦截 · 2436×952 · 点击 1:1 放大</div>
-            <h3>强遮挡偶发 3 帧跳变与回弹（57.3 cm）</h3>
-            <p>清晰呈现起跳、驻留与 56.3 cm 回弹脉冲，世界系三维速度与 1–5 帧脉冲检测双层精准拦截。</p>
+            <div class="gallery-quiet-meta">Case 4 · 真异常旧规则仅 9.53% · 物理质检 FAIL 精准拦截 · 点击 1:1 放大</div>
+            <h3>Case 4｜排序倒挂反证：真异常仅报 9.53%，物理质检精准拦截</h3>
+            <p>清晰呈现强遮挡 57.3 cm / 659 px 跨屏突跳与 56.3 cm 回弹，但旧规则报警率反低于干净片；世界系三维速度与脉冲检测 100% 精准拦截。</p>
           </div>
         </article>
 

@@ -24,7 +24,7 @@ depthcore-annotation/
     │   ├── summary_pages/               # Instant-flip 2-page WebP deck of the executive summary PDF
     │   ├── handbook_pages/              # Instant-flip 10-page WebP deck of the full technical handbook PDF
     │   ├── videos/                      # Native 1920x1200 (1080p + 120px HUD) H.264 MP4s & WebP posters
-    │   ├── visuals/                     # Full original-res 2436x952 annotated 778-vertex MANO WebP strips
+    │   ├── visuals/                     # Full original-res 2436x1040 annotated 778-vertex MANO WebP strips
     │   └── figures/                     # Full original-res 3150px 300-DPI physics & corpus WebP charts
     └── assets/
         ├── DepthCore_EgoHand_Continuity_Summary.pdf

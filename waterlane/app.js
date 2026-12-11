@@ -9,6 +9,11 @@
       shortLabel: 'Case 1 · 近距高频梳毛',
       title: '案例 1：宠物洗护近距快速操作（透视放大效应）',
       subtitle: '手距仅 Z ≈ 0.24 m 时，正常梳毛产生 34–56 px/帧 2D 位移，世界系 3D 位移仅 1.8–2.6 cm/帧。',
+      accent: 'accent-coral',
+      kicker: '25 px 规则误检实例 · CASE 1 · 1920×1200 · 30 fps',
+      verdictHeadline: '25 px 规则误检率高达 19.89%',
+      verdictHtml: '典型误检样例：相邻帧手部识别准确贴合，因近距操作（Z ≈ 0.24 m）真实 2D 运动高达 <strong>56.0 px/帧</strong>，被固定 25 px 规则误判为失败。',
+      isAnomalyCase: false,
       video: './media/videos/case1_pet_closeup_rapid_motion.mp4',
       poster: './media/videos/case1_pet_closeup_rapid_motion.webp',
       fps: 30,
@@ -25,6 +30,11 @@
       shortLabel: 'Case 2 · 第一视角转头',
       title: '案例 2：第一视角头部转向光流耦合',
       subtitle: '快速转头（Δθ = 5.7°–7.7°/帧）带动手部横扫 34–52 px/帧，世界系补偿后位移 ≤ 4.2 cm/帧。',
+      accent: 'accent-amber',
+      kicker: '25 px 规则误检实例 · CASE 2 · 1920×1200 · 30 fps',
+      verdictHeadline: '头部转向引发 43.2% 的 25 px 误检',
+      verdictHtml: '典型误检样例：温和转头（7.7°/帧）令静止背景黄瓶同步横移 <strong>50 px/帧</strong>，手部识别准确却被 25 px 规则误判为跳变。',
+      isAnomalyCase: false,
       video: './media/videos/case2_pet_head_rotation_coupling.mp4',
       poster: './media/videos/case2_pet_head_rotation_coupling.webp',
       fps: 30,
@@ -41,6 +51,11 @@
       shortLabel: 'Case 3 · 原生 15 fps',
       title: '案例 3：原生 15 fps 采样间隔双倍步长效应',
       subtitle: '2× 时间间隔（66.7 ms）自然放大 2D 位移至 45–68 px/帧，世界系 3D 位移仅 1.0–2.0 cm/帧。',
+      accent: 'accent-coral',
+      kicker: '25 px 规则误检实例 · CASE 3 · 1920×1200 · 15 fps',
+      verdictHeadline: '15 fps 片段 25 px 误检率高达 22.77%',
+      verdictHtml: '典型误检样例：原生 15 fps 帧间隔翻倍（66.7 ms），正常操作 2D 跨度高达 <strong>67.7 px/帧</strong>，被未按帧率归一化的旧标准误判为最差。',
+      isAnomalyCase: false,
       video: './media/videos/case3_15fps_cadence_artifact.mp4',
       poster: './media/videos/case3_15fps_cadence_artifact.webp',
       fps: 15,
@@ -54,9 +69,14 @@
     },
     {
       id: 'case4_pet_rare_occlusion_spike',
-      shortLabel: 'Case 4 · 偶发重遮挡',
+      shortLabel: 'Case 4 · 排序倒挂对照',
       title: '案例 4：强遮挡偶发 1–3 帧真实物理跳变对照',
       subtitle: '重遮挡诱发 3 帧 57.3 cm / 659 px 跨屏突跳与回弹，世界系与脉冲检测 100% 精准拦截。',
+      accent: 'accent-crimson',
+      kicker: '规则失效排序倒挂反证 · CASE 4 · 1920×1200 · 30 fps',
+      verdictHeadline: '排序倒挂：真异常片段 25 px 仅报 9.53%',
+      verdictHtml: '规则失效反证：本段存在 <strong>57.3 cm / 659 px</strong> 真实遮挡突跳，但 25 px 报警率不到干净片段的一半；DepthCore 物理质检以 <strong>1.48% 脉冲</strong>精准拦截。',
+      isAnomalyCase: true,
       video: './media/videos/case4_pet_rare_occlusion_spike.mp4',
       poster: './media/videos/case4_pet_rare_occlusion_spike.webp',
       fps: 30,
@@ -126,7 +146,6 @@
   const scrubber = document.getElementById('stageScrubber');
   const scrubberHighlight = document.getElementById('scrubberHighlight');
   const timeReadout = document.getElementById('timeReadout');
-  const hudRes = document.getElementById('hudRes');
   const hudFrame = document.getElementById('hudFrame');
   const btnPlayPause = document.getElementById('btnPlayPause');
   const iconPlay = document.getElementById('iconPlay');
@@ -138,16 +157,19 @@
   const btnFullscreen = document.getElementById('btnFullscreen');
   const btnDownloadCurrent = document.getElementById('btnDownloadCurrent');
   const lblDownloadCurrent = document.getElementById('lblDownloadCurrent');
-  const stageTitle = document.getElementById('stageTitle');
-  const stageSubtitle = document.getElementById('stageSubtitle');
 
+  const verdictHero = document.getElementById('verdictHero');
+  const verdictKicker = document.getElementById('verdictKicker');
+  const verdictHeadline = document.getElementById('verdictHeadline');
+  const verdictDesc = document.getElementById('verdictDesc');
+
+  const tile2d = document.getElementById('tile2d');
+  const tile3d = document.getElementById('tile3d');
   const tele2d = document.getElementById('tele2d');
   const tele3d = document.getElementById('tele3d');
   const teleRot = document.getElementById('teleRot');
   const teleZ = document.getElementById('teleZ');
-  const pillOld25 = document.getElementById('pillOld25');
   const valOld25 = document.getElementById('valOld25');
-  const pillQa = document.getElementById('pillQa');
   const valQa = document.getElementById('valQa');
   const canvas = document.getElementById('telemetryCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
@@ -272,27 +294,27 @@
 
     const yGate = yFor2d(25);
     ctx.save();
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = 'rgba(244, 242, 236, 0.42)';
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(255, 107, 87, 0.58)';
     ctx.beginPath(); ctx.moveTo(padL, yGate); ctx.lineTo(padL + plotW, yGate); ctx.stroke();
     ctx.restore();
 
-    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-    ctx.fillStyle = '#D97757'; ctx.textAlign = 'right';
-    ctx.fillText(Math.round(max2d) + 'px', padL - 5, padT + 8);
-    ctx.fillText('25px', padL - 5, yGate + 3);
-    ctx.fillStyle = '#488AF3'; ctx.textAlign = 'left';
-    ctx.fillText(Math.round(max3d) + 'cm', padL + plotW + 5, padT + 8);
-    ctx.fillText('15cm', padL + plotW + 5, yGate + 3);
+    ctx.font = '9.5px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = '#FF7A66'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(max2d) + 'px', padL - 4, padT + 8);
+    ctx.fillText('25px', padL - 4, yGate + 3);
+    ctx.fillStyle = '#4ADE80'; ctx.textAlign = 'left';
+    ctx.fillText(Math.round(max3d) + 'cm', padL + plotW + 4, padT + 8);
+    ctx.fillText('15cm', padL + plotW + 4, yGate + 3);
 
     if (c.is_spike) {
-      ctx.fillStyle = 'rgba(227, 105, 91, 0.25)';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.30)';
       for (let i = 0; i < n; i++) {
         if (c.is_spike[i]) ctx.fillRect(xForI(i) - 2, padT, 4, plotH);
       }
     }
 
-    ctx.strokeStyle = '#D97757'; ctx.lineWidth = 1.65;
+    ctx.strokeStyle = '#FF6B57'; ctx.lineWidth = 1.7;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const x = xForI(i), y = yFor2d(c.d2d_px[i]);
@@ -300,7 +322,7 @@
     }
     ctx.stroke();
 
-    ctx.strokeStyle = '#488AF3'; ctx.lineWidth = 1.65;
+    ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 1.7;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const x = xForI(i), y = yFor3d(c.d3d_cm[i]);
@@ -309,11 +331,11 @@
     ctx.stroke();
 
     const px = xForI(Math.max(0, Math.min(n - 1, activeIdx)));
-    ctx.strokeStyle = '#FAF9F5'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = '#FAF9F5'; ctx.lineWidth = 1.25;
     ctx.beginPath(); ctx.moveTo(px, padT - 2); ctx.lineTo(px, padT + plotH + 2); ctx.stroke();
 
-    ctx.fillStyle = '#D97757'; ctx.beginPath(); ctx.arc(px, yFor2d(c.d2d_px[activeIdx]), 3.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#488AF3'; ctx.beginPath(); ctx.arc(px, yFor3d(c.d3d_cm[activeIdx]), 3.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FF6B57'; ctx.beginPath(); ctx.arc(px, yFor2d(c.d2d_px[activeIdx]), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4ADE80'; ctx.beginPath(); ctx.arc(px, yFor3d(c.d3d_cm[activeIdx]), 3.2, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#8A877F'; ctx.textAlign = 'center';
     for (let s = 0; s <= Math.round(c.duration_s); s += 1) {
@@ -330,8 +352,7 @@
     scrubber.value = String(idx);
     const curT = timeFromFrame(c, idx);
     timeReadout.textContent = `${curT.toFixed(2)} s / ${c.duration_s.toFixed(2)} s`;
-    const srcF = c.src_frame && c.src_frame[idx] != null ? ` · src #${c.src_frame[idx]}` : '';
-    hudFrame.textContent = `F ${String(idx).padStart(3, '0')} / ${n - 1} · ${curT.toFixed(2)} s${srcF}`;
+    if (hudFrame) hudFrame.textContent = `F ${String(idx).padStart(3, '0')} / ${n - 1}`;
 
     if (c.d2d_px && c.d3d_cm) {
       const v2d = Number(c.d2d_px[idx] || 0);
@@ -343,16 +364,21 @@
       const isSpk = c.is_spike ? Boolean(c.is_spike[idx]) : false;
 
       tele2d.innerHTML = `${v2d.toFixed(1)}<span class="tele-unit">px/帧</span>`;
-      tele2d.className = 'tele-val' + (oldFail ? ' alert' : '');
-      tele3d.innerHTML = `${v3d.toFixed(1)}<span class="tele-unit">cm/帧</span>`;
-      tele3d.className = 'tele-val' + (!qaOk || isSpk ? ' alert' : ' safe');
+      tele2d.className = 'live-num' + (oldFail ? ' alert' : '');
+      tele3d.innerHTML = `${v3d.toFixed(2)}<span class="tele-unit">cm/帧</span>`;
+      tele3d.className = 'live-num' + (!qaOk || isSpk ? ' alert' : ' safe');
       teleRot.innerHTML = `${vRot.toFixed(2)}<span class="tele-unit">°/帧</span>`;
       teleZ.innerHTML = `${vZ > 0 ? vZ.toFixed(2) : '—'}<span class="tele-unit">${vZ > 0 ? 'm' : ''}</span>`;
 
-      pillOld25.className = 'verdict-pill ' + (oldFail ? 'is-warn' : 'is-ok');
-      valOld25.textContent = oldFail ? '触发报警 (>25 px)' : '未触发';
-      pillQa.className = 'verdict-pill ' + (qaOk && !isSpk ? 'is-ok' : 'is-warn');
-      valQa.textContent = isSpk ? '异常脉冲拦截' : (qaOk ? '正常通过' : '三维超限拦截');
+      if (tile2d) tile2d.className = 'live-tile' + (oldFail ? ' is-warn' : '');
+      if (valOld25) {
+        if (!oldFail) valOld25.textContent = '未触发';
+        else valOld25.textContent = (qaOk && !isSpk) ? '触发 25 px 误判' : '触发 25 px 报警';
+      }
+      if (tile3d) tile3d.className = 'live-tile ' + (qaOk && !isSpk ? 'is-ok' : 'is-warn');
+      if (valQa) {
+        valQa.textContent = isSpk ? '异常脉冲拦截' : (qaOk ? '识别准确 · PASS' : '三维超限拦截');
+      }
     }
 
     drawWaveform(c, idx);
@@ -425,12 +451,13 @@
       scrubberHighlight.hidden = true;
     }
 
-    hudRes.textContent = `${c.width}×${c.height} (${c.video_width}×${c.video_height} 原画) · ${c.fps} fps`;
-    stageTitle.textContent = c.title;
-    stageSubtitle.textContent = c.subtitle;
+    if (verdictHero) verdictHero.className = `verdict-hero ${c.accent || 'accent-coral'}`;
+    if (verdictKicker) verdictKicker.textContent = c.kicker || '';
+    if (verdictHeadline) verdictHeadline.textContent = c.verdictHeadline || c.title;
+    if (verdictDesc) verdictDesc.innerHTML = c.verdictHtml || c.subtitle;
     btnDownloadCurrent.href = c.video;
     btnDownloadCurrent.setAttribute('download', `${c.id}.mp4`);
-    lblDownloadCurrent.textContent = c.file_bytes ? `下载原分辨率 MP4 (${fmtMiB(c.file_bytes)})` : '下载原分辨率 MP4';
+    lblDownloadCurrent.textContent = c.file_bytes ? `下载原片 (${fmtShortM(c.file_bytes)})` : '下载原片';
 
     updateFrameUI(0);
   }
@@ -823,13 +850,6 @@
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
       .then((data) => {
         cases = normalizeTelemetry(data);
-        cases.forEach((c, i) => {
-          const metaEl = document.querySelector(`[data-case-meta="${i}"]`);
-          if (metaEl) {
-            const sz = c.file_bytes ? ` · ${fmtShortM(c.file_bytes)}` : '';
-            metaEl.textContent = `${c.fps}fps · ${c.verdictLabel}${sz}`;
-          }
-        });
         const c = cases[currentIdx];
         if (c.highlight_win && c.duration_s > 0) {
           const leftPct = Math.max(0, Math.min(100, (c.highlight_win[0] / c.duration_s) * 100));
@@ -838,9 +858,7 @@
           scrubberHighlight.style.width = widthPct + '%';
           scrubberHighlight.hidden = false;
         }
-        stageTitle.textContent = c.title;
-        stageSubtitle.textContent = c.subtitle;
-        lblDownloadCurrent.textContent = c.file_bytes ? `下载原分辨率 MP4 (${fmtMiB(c.file_bytes)})` : '下载原分辨率 MP4';
+        lblDownloadCurrent.textContent = c.file_bytes ? `下载原片 (${fmtShortM(c.file_bytes)})` : '下载原片';
         updateFrameUI(currentFrame);
       })
       .catch(() => {});
