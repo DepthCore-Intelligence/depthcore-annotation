@@ -10,7 +10,11 @@
 
 ## 2. 快速上手（3 行 Python SDK）
 
-SDK 为纯 Python 标准库实现（零第三方依赖、无权重）：
+SDK 为纯 Python 标准库实现（零第三方依赖、无权重），可直接安装：
+
+```bash
+pip install "git+https://github.com/DepthCore-Intelligence/depthcore-annotation.git#subdirectory=api/sdk"
+```
 
 ```python
 from depthcore_annotation import DepthCoreClient

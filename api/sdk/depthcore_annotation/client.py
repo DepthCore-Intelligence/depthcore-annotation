@@ -16,11 +16,12 @@ import hashlib
 import hmac
 import json
 import secrets
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import ssl
+import warnings
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -61,8 +62,26 @@ class BatchHandle:
     def wait(self, poll_interval: float = 30.0, timeout: Optional[float] = None, on_poll=None) -> Dict[str, Any]:
         t0 = time.monotonic()
         terminal = {"SUCCEEDED", "FAILED", "PARTIAL_SUCCEEDED", "CANCELLED"}
+        consecutive_errs = 0
         while True:
-            st = self.status()
+            try:
+                st = self.status()
+                consecutive_errs = 0
+            except DepthCoreAPIError as exc:
+                if exc.status_code in (429, 502, 503, 504) and consecutive_errs < 5:
+                    consecutive_errs += 1
+                    retry_after = 0.0
+                    if isinstance(exc.payload, dict) and exc.payload.get("retry_after_sec"):
+                        retry_after = float(exc.payload["retry_after_sec"])
+                    time.sleep(max(retry_after, min(60.0, poll_interval * consecutive_errs)))
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError, OSError):
+                if consecutive_errs < 5:
+                    consecutive_errs += 1
+                    time.sleep(min(60.0, 3.0 * (2 ** consecutive_errs)))
+                    continue
+                raise
             if on_poll:
                 on_poll(st)
             if st.get("status") in terminal:
@@ -92,6 +111,14 @@ class DepthCoreClient:
         ca_bundle: Optional[str] = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        if self.base_url.startswith("http://") and not (
+            self.base_url.startswith("http://127.0.0.1") or self.base_url.startswith("http://localhost")
+        ):
+            warnings.warn(
+                "DepthCoreClient configured with plaintext http:// base_url; use https:// in production.",
+                UserWarning,
+                stacklevel=2,
+            )
         self.api_key = api_key
         self.api_secret = api_secret
         self.timeout = timeout
@@ -226,6 +253,19 @@ class DepthCoreClient:
 
     def get_batch(self, batch_id: str) -> Dict[str, Any]:
         return self._request("GET", f"/v1/batches/{batch_id}")
+
+    def wait_for_batch(
+        self,
+        batch_id: str,
+        *,
+        poll_interval: float = 30.0,
+        timeout: Optional[float] = None,
+        on_poll=None,
+    ) -> Dict[str, Any]:
+        """Poll a batch_id until it reaches a terminal state (SUCCEEDED / PARTIAL_SUCCEEDED / FAILED / CANCELLED)."""
+        return BatchHandle(self, batch_id, {}).wait(
+            poll_interval=poll_interval, timeout=timeout, on_poll=on_poll
+        )
 
     def cancel_batch(self, batch_id: str, idempotency_key: Optional[str] = None) -> Dict[str, Any]:
         headers = {"Idempotency-Key": idempotency_key} if idempotency_key else None

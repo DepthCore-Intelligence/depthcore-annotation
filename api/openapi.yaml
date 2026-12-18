@@ -147,8 +147,7 @@ components:
             type: string
             enum: [depth, hand, slam]
         existing_depth_oss_uri:
-          type: string
-          nullable: true
+          type: ["string", "null"]
         checker_profile:
           type: string
           enum: [tier1_standard, tier1_high_motion]
@@ -171,12 +170,12 @@ components:
           enum: [stereo, mono]
         tasks:
           type: array
+          minItems: 1
           items:
             type: string
             enum: [depth, hand, slam]
         existing_depth_oss_uri:
-          type: string
-          nullable: true
+          type: ["string", "null"]
         checker_profile:
           type: string
           enum: [tier1_standard, tier1_high_motion]

@@ -14,9 +14,9 @@
 
 ---
 
-## 二、建议随数据提供的场景标签（Scene Tags）
+## 二、建议随数据维护的场景标签与质检档位
 
-建议在水巷质检员流程中新增以下轻量布尔/枚举标签（写入片段 `clip.json` 的 `scene_tags` 字段），我方 API 将自动在 `qa_report.json` 中按场景维度分组统计并启用对应物理阈值：
+建议在采集或上游质检流程中记录以下轻量布尔/枚举标签（可按需写入片段 `clip.json` 的 `scene_tags` 字段作为元数据透传留档），用于下游按场景分层分析；针对近景高频大幅度手部动作场景，提交 API 时请直接指定 `checker_profile="tier1_high_motion"` 以启用高运动物理阈值：
 
 - **光照与环境**：`normal_lighting`, `low_light`, `strong_backlight`, `heavy_dust_or_smoke`, `mirror_or_glass`
 - **运动与帧率**：`normal_motion`, `high_motion_closeup`, `fast_head_turn`

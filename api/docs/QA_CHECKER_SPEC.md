@@ -34,7 +34,9 @@
 | **Layer 2** | `layer2_world_anom_rate_pct` | 解耦头部旋转后的世界系 3D 手速异常率（`> 4.5 / 5.0 m/s` 且单步 `> 15 cm`） | `≤ 0.30% / 0.50%` | `≤ 1.0% / 1.5%` | `> 1.0% / 1.5%` |
 | **Layer 3** | `layer3_spike_pulse_rate_pct` | 1–5 帧“瞬移后回弹”脉冲抖动率 | `≤ 0.20% / 0.30%` | `≤ 0.8% / 1.0%` | `> 0.8% / 1.0%` |
 | **Layer 4** | `layer4_lr_swap_count` | 左右手 ID 互换与远距路人手误抓检测 | `≤ 0.10% / 0.15%` | `> 阈值` | — |
-| **Layer 5** | `overall_verdict` | 综合 `PASS / WARN / FAIL` 结论 | 全项通过 | 少量边界预警 | 触发拦截复核 |
+| **Layer 5** | `overall_verdict` | 综合 `PASS / WARN / FAIL` 结论 | 全项通过 | 少量边界预警 | 标记复核 (`qa_verdict="FAIL"`) |
+
+> **交付与计费口径说明**：Tier-1 `PASS / WARN / FAIL` 作为客观定量质量标签随交付物写入 `qa_report.json` 并在 `GET /v1/batches/{batch_id}` 的 `qa_verdict` 字段返回，便于下游自动筛选或人工复核；完成推理并原子交付的片段按正常时长计费。因输入缺失/格式错误（`FAILED_INPUT_INVALID`）、资源超限（`FAILED_RESOURCE_LIMIT`）、系统异常（`FAILED_SYSTEM`）或主动取消（`CANCELLED`）而未交付的片段均按 **`¥0.00`** 结算。
 
 ---
 
