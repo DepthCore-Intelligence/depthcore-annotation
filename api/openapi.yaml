@@ -1,0 +1,186 @@
+openapi: 3.1.0
+info:
+  title: DepthCore 3D Ego-Vision Annotation API
+  version: "1.0.0"
+  description: |
+    Asynchronous Batch-First 3D Ego-Vision Annotation API supporting 30 Hz Metric Depth,
+    3D/2D MANO Hand Pose, and Unified-World 6-DoF Camera SLAM over Alibaba Cloud Hangzhou OSS
+    (VPC-internal ¥0/GB transfer).
+servers:
+  - url: https://api.depthcore.example
+    description: Production HTTPS Gateway (TLS 1.3 + HMAC-SHA256)
+security:
+  - DepthCoreHMAC: []
+paths:
+  /healthz:
+    get:
+      summary: Service health check
+      security: []
+      responses:
+        "200":
+          description: Healthy
+  /v1/pricing:
+    get:
+      summary: Public unit pricing and transfer policy
+      security: []
+      responses:
+        "200":
+          description: Rate card and transfer surcharge policy
+  /v1/batches/estimate:
+    post:
+      summary: Pre-flight validation, transfer-mode check, and price quote (30 min TTL)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstimateRequest"
+      responses:
+        "200":
+          description: Quote frozen for 30 minutes
+        "401":
+          description: Invalid signature, expired timestamp, or replayed nonce
+        "403":
+          description: OSS prefix outside tenant authorization or IP not allowed
+        "422":
+          description: Invalid OSS URI, missing required files, or NON_INTERNAL_TRANSFER_BLOCKED
+        "429":
+          description: Rate limit exceeded
+  /v1/batches:
+    post:
+      summary: Submit an annotation batch idempotently
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 4
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitBatchRequest"
+      responses:
+        "202":
+          description: Batch accepted and queued
+        "200":
+          description: Idempotent replay of existing batch
+        "409":
+          description: Quote expired/consumed or Idempotency-Key conflict
+        "429":
+          description: Tenant pending-hours or inflight-batch quota exceeded
+  /v1/batches/{batch_id}:
+    get:
+      summary: Poll batch progress, atomic delivery URIs, QA verdicts, and real-time billing
+      parameters:
+        - name: batch_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Batch status, per-clip outputs, and settled billing
+        "404":
+          description: Batch not found
+  /v1/batches/{batch_id}/actions:
+    post:
+      summary: Cancel active clips or retry only failed clips (zero double billing)
+      parameters:
+        - name: batch_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [cancel, retry_failed]
+      responses:
+        "200":
+          description: Action result
+components:
+  securitySchemes:
+    DepthCoreHMAC:
+      type: apiKey
+      in: header
+      name: X-DC-Key
+      description: |
+        Requires 4 headers: X-DC-Key, X-DC-Timestamp (Unix seconds, ±300s),
+        X-DC-Nonce (8..128 unique chars), X-DC-Signature = HMAC-SHA256(api_secret,
+        METHOD + "\n" + PATH_WITH_QUERY + "\n" + TIMESTAMP + "\n" + NONCE + "\n" + SHA256(body)).
+  schemas:
+    EstimateRequest:
+      type: object
+      required: [input_oss_uri, output_oss_uri, camera_type, tasks]
+      properties:
+        input_oss_uri:
+          type: string
+          example: "oss://depthcore/raw/batch01/"
+        output_oss_uri:
+          type: string
+          example: "oss://depthcore/deliveries/batch01/"
+        camera_type:
+          type: string
+          enum: [stereo, mono]
+        tasks:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum: [depth, hand, slam]
+        existing_depth_oss_uri:
+          type: string
+          nullable: true
+        checker_profile:
+          type: string
+          enum: [tier1_standard, tier1_high_motion]
+          default: tier1_standard
+        allow_non_internal_transfer:
+          type: boolean
+          default: false
+    SubmitBatchRequest:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          format: uuid
+        input_oss_uri:
+          type: string
+        output_oss_uri:
+          type: string
+        camera_type:
+          type: string
+          enum: [stereo, mono]
+        tasks:
+          type: array
+          items:
+            type: string
+            enum: [depth, hand, slam]
+        existing_depth_oss_uri:
+          type: string
+          nullable: true
+        checker_profile:
+          type: string
+          enum: [tier1_standard, tier1_high_motion]
+          default: tier1_standard
+        allow_non_internal_transfer:
+          type: boolean
+          default: false

@@ -1,0 +1,10 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "depthcore-annotation"
+version = "1.0.0"
+description = "Thin zero-dependency Python Client SDK for DepthCore 3D Ego-Vision Annotation API"
+requires-python = ">=3.9"
+dependencies = []
