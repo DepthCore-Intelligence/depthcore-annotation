@@ -43,7 +43,7 @@ paths:
         "403":
           description: OSS prefix outside tenant authorization or IP not allowed
         "422":
-          description: Invalid OSS URI, missing required files, or NON_INTERNAL_TRANSFER_BLOCKED
+          description: Invalid OSS URI, NON_INTERNAL_TRANSFER_BLOCKED, or CLIP_MISSING_REQUIRED_FILES (with structured detail.invalid_clips list covering missing video or metadata)
         "429":
           description: Rate limit exceeded
   /v1/batches:
