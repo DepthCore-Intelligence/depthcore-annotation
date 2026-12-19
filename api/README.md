@@ -61,14 +61,14 @@ for clip in result["clips"]:
 - **双目 (`camera_type="stereo"`)**：每个片段目录需包含 `left.mp4`、`right.mp4`、`calibration.json`、`timestamps.json`（可选 `imu.json`、`clip.json`）。
   - **双目外参方向自动适配**：`calibration.json` 支持标准 ROS/TF 外参（`stereo.rotation` + `stereo.translation`，表示 `T_{parent <- child}`）与 OpenCV 矩阵外参（`stereo.R` + `stereo.T`，默认 `T_{right <- left}`）。只要同时提供 `left.frame_id`、`right.frame_id` 及 `stereo.parent_frame_id`、`stereo.child_frame_id`，服务端会自动按 `frame_id` 判定方向并转换到 OpenCV `stereoRectify` 坐标系（无论 `parent` 为左目还是右目均可直接提交，并在输出 `clip_meta.json` 的 `geometry_960x540.extrinsics_direction` 中记录解析结果；若 `frame_id` 冲突则快速报错）。
 - **单目 (`camera_type="mono"`)**：每个片段目录需包含 `head.mp4`、`calibration.json`、`timestamps.json`（可选 `depth.zip` 传感器深度标定包、`imu.json`、`clip.json`）。
-- **批量完整性校验**：`estimate` 阶段会自动检测输入目录下所有片段子目录的完整性；若存在任意缺失主视频或元数据的残缺片段，不会静默跳过，而是直接返回 `HTTP 422 CLIP_MISSING_REQUIRED_FILES` 并在 `detail.invalid_clips` 中列出全部异常片段及缺失文件清单。
+- **预检与完整性校验（零 GPU 消耗提前拦截）**：`estimate` 阶段会自动完成输入目录完整性校验及零下载元信息预检（MP4 视频轨/分辨率/时长/双目帧数差、`calibration.json` 内外参与 `frame_id` 一致性、`timestamps.json`、可选 `clip.json` / `imu.json` / 单目 `depth.zip` 安全结构）。任意缺失主视频、元数据或标定冲突的残缺片段均不会静默跳过或浪费算力，直接返回 `HTTP 422` 并在 `detail.invalid_clips` 中列出全部异常片段清单。
 
 ### 原子输出目录（`<output_oss_uri>/<clip_rel>/generations/<t>/`）
 
 | 文件 | 何时交付 | 格式说明 |
 | :--- | :--- | :--- |
 | `clip_meta.json` | 始终交付 | 标定参数、960×540 相机内参 `K`、原生帧率、分块边界与统一世界系元信息 |
-| `chunks/chunk_xxx/depth.zl16` | 请求含 `depth` | 30 Hz 960×540 完整无掩膜绝对深度（Log16+Zstd 随机访问归档，单位米） |
+| `chunks/chunk_xxx/depth.zl16` | 请求含 `depth` | 30 Hz 960×540 完整无掩膜绝对深度（Log16+Zstd，单位米；无效值解码为 `NaN`，`[0.05, 100.0] m` 对数量化、超界正值以 float32 无损保留；下游可按场景使用 `np.isfinite(z) & (z >= 0.05) & (z <= max_depth)` 过滤，如双目 `10 m` / 单目 `15 m` / 近景操作 `3–5 m`） |
 | `camera_pose.npz` + `chunks/chunk_xxx/camera_pose.npz` | 请求含 `slam` | 整片连续无分块重置的 6-DoF 相机位姿 `c2w (N,4,4)` float64 + 逐块严格切片 |
 | `chunks/chunk_xxx/hand_camera.npz` | 请求含 `hand` | 30 Hz MANO 21 关节 3D/2D 坐标（`joints3d`, `joints2d`, `valid`, `K`, `t_ns`） |
 | `qa_report.json` | 始终交付 | Tier-1 定量质检报告（含 Depth / SLAM / Hand 分项物理指标与总判定 `PASS/WARN/FAIL`） |
