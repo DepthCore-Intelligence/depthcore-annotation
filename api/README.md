@@ -68,7 +68,7 @@ for clip in result["clips"]:
 | 文件 | 何时交付 | 格式说明 |
 | :--- | :--- | :--- |
 | `clip_meta.json` | 始终交付 | 标定参数、960×540 相机内参 `K`、原生帧率、分块边界与统一世界系元信息 |
-| `chunks/chunk_xxx/depth.zl16` | 请求含 `depth` | 30 Hz 960×540 完整无掩膜绝对深度（Log16+Zstd，单位米；无效值解码为 `NaN`，`[0.05, 100.0] m` 对数量化、超界正值以 float32 无损保留；下游可按场景使用 `np.isfinite(z) & (z >= 0.05) & (z <= max_depth)` 过滤，如双目 `10 m` / 单目 `15 m` / 近景操作 `3–5 m`） |
+| `chunks/chunk_xxx/depth.zl16` | 请求含 `depth` | 30 Hz 960×540 完整无掩膜绝对深度（Log16+Zstd，单位米；无效值解码为 `NaN`，常规高精度区间 `[0.05, 100.0] m`；通用过滤建议 `np.isfinite(z) & (z >= 0.05) & (z <= 100.0)` 剔除极少量视差趋零的百米以上极远点，下游如室内/手部操作等任务可按自身工作空间再按需截断） |
 | `camera_pose.npz` + `chunks/chunk_xxx/camera_pose.npz` | 请求含 `slam` | 整片连续无分块重置的 6-DoF 相机位姿 `c2w (N,4,4)` float64 + 逐块严格切片 |
 | `chunks/chunk_xxx/hand_camera.npz` | 请求含 `hand` | 30 Hz MANO 21 关节 3D/2D 坐标（`joints3d`, `joints2d`, `valid`, `K`, `t_ns`） |
 | `qa_report.json` | 始终交付 | Tier-1 定量质检报告（含 Depth / SLAM / Hand 分项物理指标与总判定 `PASS/WARN/FAIL`） |
