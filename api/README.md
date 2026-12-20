@@ -59,7 +59,7 @@ for clip in result["clips"]:
 ### 输入目录（支持单片段或批量多片段，单批上限 200 条，单条上限 180 min / 32 GiB）
 
 - **双目 (`camera_type="stereo"`)**：每个片段目录需包含 `left.mp4`、`right.mp4`、`calibration.json`、`timestamps.json`（可选 `imu.json`、`clip.json`）。
-  - **双目外参方向自动适配**：`calibration.json` 支持标准 ROS/TF 外参（`stereo.rotation` + `stereo.translation`，表示 `T_{parent <- child}`）与 OpenCV 矩阵外参（`stereo.R` + `stereo.T`，默认 `T_{right <- left}`）。只要同时提供 `left.frame_id`、`right.frame_id` 及 `stereo.parent_frame_id`、`stereo.child_frame_id`，服务端会自动按 `frame_id` 判定方向并转换到 OpenCV `stereoRectify` 坐标系（无论 `parent` 为左目还是右目均可直接提交，并在输出 `clip_meta.json` 的 `geometry_960x540.extrinsics_direction` 中记录解析结果；若 `frame_id` 冲突则快速报错）。
+  - **双目外参方向自动适配与鱼眼校正兼容**：`calibration.json` 支持标准 ROS/TF 外参（`stereo.rotation` + `stereo.translation`，表示 `T_{parent <- child}`）与 OpenCV 矩阵外参（`stereo.R` + `stereo.T`，默认 `T_{right <- left}`）。只要同时提供 `left.frame_id`、`right.frame_id` 及 `stereo.parent_frame_id`、`stereo.child_frame_id`，服务端会自动按 `frame_id` 判定方向并转换到 OpenCV `stereoRectify` 坐标系（在 `clip_meta.json` 的 `geometry_960x540.extrinsics_direction` 中留档；冲突则在 `estimate` 预检直接拦截）。针对部分鱼眼畸变系数导致 OpenCV 默认自动缩放焦距塌陷的情况，服务端会自动保留精确双目极线旋转 `R1/R2` 并切换为中心针孔投影矩阵 `P1/P2` 兼容处理；若标定参数本身不可校正，则在 `estimate` 预检阶段直接返回 `422 INPUT_CALIBRATION_RECTIFY_DEGENERATE`。
 - **单目 (`camera_type="mono"`)**：每个片段目录需包含 `head.mp4`、`calibration.json`、`timestamps.json`（可选 `depth.zip` 传感器深度标定包、`imu.json`、`clip.json`）。
 - **预检与完整性校验（零 GPU 消耗提前拦截）**：`estimate` 阶段会自动完成输入目录完整性校验及零下载元信息预检（MP4 视频轨/分辨率/时长/双目帧数差、`calibration.json` 内外参与 `frame_id` 一致性、`timestamps.json`、可选 `clip.json` / `imu.json` / 单目 `depth.zip` 安全结构）。任意缺失主视频、元数据或标定冲突的残缺片段均不会静默跳过或浪费算力，直接返回 `HTTP 422` 并在 `detail.invalid_clips` 中列出全部异常片段清单。
 
